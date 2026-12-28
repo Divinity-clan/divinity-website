@@ -57,6 +57,35 @@ function playerRewards(key){
   return out;
 }
 
+/* RANK CHECKLIST: each track's ranks from lowest to highest, as [rank, amount needed].
+   Without an amount the rank is given by staff. */
+const RANK_TRACKS = [
+  {title:"Total level", unit:"levels", ranks:[["elite",1500],["adventurer",1700],["completionist",1800],["explorer",1900],["raider",2000],["achiever",2100],["quester",2200],["gamer",2300],["maxed",2376]]},
+  {title:"EHP + EHB", unit:"hours", ranks:[["lieutenant",3000],["captain",4500],["major",5000]]},
+  {title:"Collection log", unit:"logs", ranks:[["misthalinian",1000],["kandarin",1200]]},
+  {title:"Combat achievements", ranks:[["beast"],["wrath"]]}
+];
+const rankName = r => r === "maxed" ? "Maxed" : lab(r).replace("EHP/EHB", "EHP+EHB");
+
+/* values: the member's amount for each track. The rank they hold always counts as earned, with everything below it. */
+function rankChecklist(member, values){
+  const tracks = RANK_TRACKS.map((t,i) => {
+    const held = t.ranks.findIndex(r => r[0] === member[1]);
+    return {...t, value: values[i], done: t.ranks.map((r,n) => n <= held || (r[1] ? values[i] >= r[1] : false))};
+  });
+  const row = (t, n, bar) => {
+    const [rank, need] = t.ranks[n], done = t.done[n], left = need - t.value;
+    const note = done ? "Earned" : !need ? "Given by staff" : `${f0(left)} ${left === 1 ? t.unit.replace(/s$/,"") : t.unit} to go`;
+    return `<li class="${done ? "done" : ""}"><i aria-hidden="true">${done ? "✓" : ""}</i><span>${ico(rank)}${esc(rankName(rank))}</span><em>${note}</em>${bar && !done && need ? `<div class="rkbar"><div style="width:${Math.min(100, t.value / need * 100).toFixed(1)}%"></div></div>` : ""}</li>`;
+  };
+  const total = tracks.reduce((a,t) => a + t.ranks.length, 0), got = tracks.reduce((a,t) => a + t.done.filter(Boolean).length, 0);
+  return `<div class="card rkcard" id="rkcard"><div class="rkhead"><h3>Rank checklist</h3><span>${got} of ${total} earned</span></div><div class="rktracks">${tracks.map(t => {
+    const next = t.done.indexOf(false), best = next < 0 ? t.ranks.length - 1 : next - 1;
+    const short = [best, next].filter(n => n >= 0).map(n => row(t, n, true)).join("");
+    return `<section><h4>${t.title}<b>${t.unit ? f0(t.value) : ""}</b></h4><ul class="rkshort">${short}</ul><ul class="rkfull">${t.ranks.map((r,n) => row(t, n, n === next)).join("")}</ul></section>`;
+  }).join("")}</div><button class="pill" type="button" id="rkmore" aria-expanded="false">Show all ${total} ranks</button></div>`;
+}
+
 function showPlayer(asked){
   const key = asked.toLowerCase(), member = MEMBER[key], name = member ? member[0] : asked, box = $("player");
   document.title = name + " – Divinity OSRS";
@@ -94,7 +123,7 @@ function showPlayer(asked){
     const recent = drops.map(c => [c[1], `<li>${CICON[c[2]] ? `<img src="${CICON[c[2]]}" alt="">` : "<i></i>"}<span><b>${esc(c[2])}</b><small>Collection log · ${clDay(c[1])}</small></span></li>`])
       .concat(ach.map(a => [a[6], `<li>${AICON[a[10]] ? `<img src="${AICON[a[10]]}" alt="">` : "<i></i>"}<span><b>${esc(a[3])}</b><small>Achievement · ${ago(a[6])}</small></span></li>`]))
       .sort((a,b) => a[0] < b[0] ? 1 : -1).map(x => x[1]);
-    box.innerHTML = back + head + tiles + `<div class="pcols">
+    box.innerHTML = back + head + tiles + rankChecklist(member, [d.skills.Overall[0], member[3], clogs]) + `<div class="pcols">
       <div class="pcol">
         <div class="card"><h3>Skills</h3><div class="pskills">${skills}</div></div>
         <div class="card"><h3>Clue scrolls and more</h3><div class="pkcs">${clues.map(n => kc(n, n.replace(/^Clue Scrolls \((.*)\)$/, (m,t) => t === "all" ? "All clues" : t[0].toUpperCase() + t.slice(1)))).join("")}${OTHER.filter(has).map(n => kc(n)).join("")}</div></div>
@@ -110,6 +139,11 @@ function showPlayer(asked){
     const drawBosses = () => { $("pboss").innerHTML = bossRows(); sorts.forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === bossSort)); };
     if (bosses.length) drawBosses();
     sorts.forEach(b => b.addEventListener("click", () => { bossSort = b.dataset.sort; drawBosses(); }));
+    $("rkmore").addEventListener("click", e => {
+      const open = $("rkcard").classList.toggle("all");
+      e.target.setAttribute("aria-expanded", open);
+      e.target.textContent = open ? "Show fewer" : `Show all ${RANK_TRACKS.reduce((n,t) => n + t.ranks.length, 0)} ranks`;
+    });
     const more = $("pbmore");
     if (more) more.addEventListener("click", () => { const open = $("pboss").classList.toggle("all"); more.textContent = open ? "Show fewer" : `Show all ${bosses.length} bosses`; });
   });

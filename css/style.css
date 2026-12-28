@@ -467,6 +467,23 @@ nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 .pstat{text-align:center;padding:16px 8px}
 .pstat span,.pstat small{display:block;color:var(--mut);font-size:13px}
 .pstat b{display:block;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:26px;line-height:1.3;color:var(--ac2);text-shadow:0 0 14px rgba(139,92,246,.55)}
+.rkcard{margin-bottom:16px}
+.rkhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}#player .rkhead h3{margin:0}.rkhead span{color:var(--mut);font-size:14px}
+.rktracks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px}
+.rktracks section{margin:0;padding:0}
+.rktracks h4{display:flex;justify-content:space-between;gap:8px;margin:0;padding-bottom:7px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mut)}.rktracks h4 b{color:var(--ac2);font-variant-numeric:tabular-nums}
+.rktracks ul{list-style:none;margin:0;padding:0}
+.rktracks li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 9px;align-items:center;padding:8px 0 0;font-size:14px;line-height:1.35}
+.rktracks li i{display:grid;place-items:center;width:18px;height:18px;border:1.5px solid rgba(167,139,250,.45);border-radius:5px;font:700 12px/1 Inter,sans-serif;color:#fff}
+.rktracks li.done i{background:var(--royal);border-color:#8b5cf6}
+.rktracks li span{font-weight:600}.rktracks li:not(.done) span{color:var(--mut)}
+.rktracks li .ic{width:auto;height:14px;margin:0 6px 2px 0}
+.rktracks li em{grid-column:2;font-style:normal;font-size:12.5px;color:var(--mut)}
+.rkbar{grid-column:2;height:6px;margin-top:4px;border-radius:6px;background:rgba(139,92,246,.14);overflow:hidden}.rkbar div{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--royal),#a77bff)}
+.rkfull,.rkcard.all .rkshort{display:none}.rkcard.all .rkfull{display:block}
+.rkfull li.done em{display:none}
+@media (max-width:900px){.rktracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.rktracks{grid-template-columns:minmax(0,1fr)}}
 .pcols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
 .pcol{display:grid;gap:16px;min-width:0}
 .pskills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
