@@ -8,7 +8,7 @@ const RAIDS = [["Chambers of Xeric","Chambers of Xeric"],["Chambers of Xeric: Ch
   ["The Fractured Archive","The Fractured Archive"]];
 const OTHER = ["Rifts closed","Colosseum Glory"];
 const HIDDEN = /^(Grid Points|League Points|Deadman Points|Bounty Hunter|LMS|PvP Arena|Soul Wars Zeal|Collections Logged)/;
-const ICON_NAMES = {"Tombs of Amascut: Expert Mode":"tombs-of-amascut-expert","Runecraft":"runecrafting"};
+const ICON_NAMES = {"Tombs of Amascut: Expert Mode":"tombs-of-amascut-expert","Runecraft":"runecrafting","Rifts closed":"runecrafting"};
 const statIcon = n => `images/metrics/${ICON_NAMES[n] || n.toLowerCase().replace(/'/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.png`;
 const statImg = n => `<img src="${statIcon(n)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
 const shortXP = v => v >= 1e9 ? (v/1e9).toFixed(2)+"B" : v >= 1e6 ? (v/1e6).toFixed(1)+"M" : v >= 1e3 ? Math.round(v/1e3)+"K" : String(v);
@@ -29,7 +29,7 @@ function playerEvents(key){
     if (row) what = row[1] + (row[2] ? " · +" + row[2].toFixed(1) + " EHB" : "");
     if (!what && e.roster) for (const t in e.roster) if (e.roster[t].some(same) || same((e.captains || {})[t])) what = t;
     if (!what && e.captains) for (const t in e.captains) if ([].concat(e.captains[t]).some(same)) what = t;
-    if (!what && e.rows){ const i = e.rows.findIndex(p => same(p[0])); if (i >= 0) what = "#" + (i+1) + " · " + f0(e.rows[i][1]) + " " + (e.unit || ""); }
+    if (!what && e.rows){ const i = e.rows.findIndex(p => same(p[0])); if (i >= 0) what = "#" + (i+1) + " · " + f0(e.rows[i][1]) + " " + (e.rows[i][1] === 1 ? (e.unit || "").replace(/s$/,"") : e.unit || ""); }
     const captain = Object.values(e.captains || {}).some(c => [].concat(c).some(same));
     if (what) out.push([e, what + (captain ? " · Captain" : "")]);
   });
@@ -81,6 +81,7 @@ function showPlayer(asked){
     box.innerHTML = back + head + tiles + `<div class="pcols">
       <div class="pcol">
         <div class="card"><h3>Skills</h3><div class="pskills">${skills}</div></div>
+        <div class="card"><h3>Clue scrolls and more</h3><div class="pkcs">${clues.map(n => kc(n, n.replace(/^Clue Scrolls \((.*)\)$/, (m,t) => t === "all" ? "All clues" : t[0].toUpperCase() + t.slice(1)))).join("")}${OTHER.filter(has).map(n => kc(n)).join("")}</div></div>
         <div class="card"><h3>Recent activity</h3>${list(recent.slice(0,8), "Nothing in the clan's latest updates.")}</div>
         <div class="card"><h3>Clan events</h3>${list(evs.map(([e,w]) => `<li><span><b>${esc(e.name)}</b><small>${esc(w)}</small></span><em>${new Date(e.start + "T00:00:00Z").toLocaleDateString([], {year:"numeric",month:"short",timeZone:"UTC"})}</em></li>`), "No recorded events yet.")}</div>
       </div>
@@ -88,7 +89,6 @@ function showPlayer(asked){
         <div class="card"><h3>Achievements</h3>${rewards.length ? `<ul class="prew">${rewards.join("")}</ul>` : `<p class="sub pnone">No capes or raid rewards yet.</p>`}</div>
         <div class="card"><h3>Raids</h3><div class="pkcs">${RAIDS.map(r => kc(r[0], r[1])).join("")}</div></div>
         <div class="card"><h3>Bosses</h3><div class="pkcs" id="pboss">${bosses.map((n,i) => kc(n).replace('class="pkc"', i > 17 ? 'class="pkc more"' : 'class="pkc"')).join("") || `<p class="sub pnone">No boss kills on the hiscores.</p>`}</div>${bosses.length > 18 ? `<button class="pill" type="button" id="pbmore">Show all ${bosses.length} bosses</button>` : ""}</div>
-        <div class="card"><h3>Clue scrolls and more</h3><div class="pkcs">${clues.map(n => kc(n, n.replace(/^Clue Scrolls \((.*)\)$/, (m,t) => t === "all" ? "All clues" : t[0].toUpperCase() + t.slice(1)))).join("")}${OTHER.filter(has).map(n => kc(n)).join("")}</div></div>
       </div></div>`;
     const more = $("pbmore");
     if (more) more.addEventListener("click", () => { const open = $("pboss").classList.toggle("all"); more.textContent = open ? "Show fewer" : `Show all ${bosses.length} bosses`; });
