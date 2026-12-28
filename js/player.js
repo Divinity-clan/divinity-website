@@ -60,7 +60,7 @@ function showPlayer(asked){
     const links = `<div class="plinks"><a class="pill" href="${prof(name)}" target="_blank" rel="noopener">Wise Old Man</a><a class="pill" href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(name)}" target="_blank" rel="noopener">TempleOSRS</a></div>`;
     const rank = `<span class="badge">${ico(member[1])}${esc(lab(member[1]))}</span>`;
     const since = new Date(joined + "T00:00:00Z").toLocaleDateString([], {year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
-    const head = `<div class="card phead"><div><div class="pname">${member[1] === "wrath" ? `<img src="images/achievements/grandmaster-helm.png" alt="Grandmaster" title="Grandmaster">` : ""}<h1 class="pt">${esc(name)}</h1></div><div class="pmeta">${rank}<span>${tico(member[4])}${esc(TYPE[member[4]] || member[4])}</span><span>Joined ${since}</span><span>${span(joined)} in clan</span></div></div>${links}</div>`;
+    const head = `<div class="card phead"><div><div class="pname"><h1 class="pt">${esc(name)}</h1></div><div class="pmeta">${rank}<span>${tico(member[4])}${esc(TYPE[member[4]] || member[4])}</span><span>Joined ${since}</span><span>${span(joined)} in clan</span></div></div>${links}</div>`;
     if (!d){ box.innerHTML = back + head + `<div class="card"><p class="sub" style="margin:0">This member's stats aren't available yet. They appear once the player shows up on the OSRS hiscores.</p></div>`; return; }
     const sc = d.scores, has = n => sc[n] || 0, clogs = has("Collections Logged");
     const tile = (label, value, place) => `<div class="card pstat"><span>${label}</span><b>${value}</b><small>${place}</small></div>`;

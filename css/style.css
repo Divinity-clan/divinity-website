@@ -457,9 +457,8 @@ nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 #player h3{margin:0 0 14px;font-size:17px;color:var(--ac2)}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;background:radial-gradient(ellipse 60% 140% at 0 0,rgba(109,40,217,.28),transparent 70%),var(--card)}
 .phead h1.pt{font-size:clamp(30px,5vw,46px);margin:0 0 10px;overflow-wrap:anywhere}
-.pname{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.pname{margin-bottom:10px}
 .pname h1.pt{margin:0}
-.pname img{height:clamp(46px,7vw,64px);width:auto;flex:none;filter:drop-shadow(0 0 12px rgba(255,80,40,.35))}
 .pmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;color:var(--mut);font-size:14px}
 .pmeta .ic{width:14px;height:14px;margin:0 5px 2px 0}
 .pmeta .badge{padding:3px 10px;font-size:13px;color:var(--tx)}.pmeta .badge .ic{width:auto;height:14px}
