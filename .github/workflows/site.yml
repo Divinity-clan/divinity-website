@@ -1,69 +1,15 @@
-name: Update stats and publish site
-
-on:
-  push:
-    branches: [main]
-  schedule:
-    - cron: "17 1-23/3 * * *"   # Wise Old Man and TempleOSRS, every 3 hours
-    - cron: "47 2,8,14,20 * * *" # the same plus OSRS hiscores, every 6 hours
-  workflow_dispatch:
-    inputs:
-      hiscores:
-        description: Also read the OSRS hiscores (takes about 10 minutes)
-        type: boolean
-        default: true
-
+name: Player page samples
+on: workflow_dispatch
 permissions:
-  contents: read
-
+  contents: write
 jobs:
-  refresh:
-    if: github.event_name != 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    concurrency:
-      group: refresh
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-      - name: Refresh stats
-        run: python3 tools/refresh.py ${{ (inputs.hiscores || github.event.schedule == '47 2,8,14,20 * * *') && '--hiscores' || '' }}
-      - name: Save changes
-        run: |
-          git add data images
-          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh stats"
-          git pull --rebase origin main
-          git push
-
-  publish:
-    needs: refresh
-    if: ${{ !cancelled() }}
+  sample:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    concurrency:
-      group: publish
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: main
-      - name: Collect the site files
-        run: |
-          mkdir _site && cp -r index.html css js data events images _site/
-          # A new version number on each publish, so browsers never mix old and new files
-          sed -i -E "s#(css/style\.css|data/stats\.js|events/events\.js|js/app\.js)\"#\1?v=$(git rev-parse --short HEAD)\"#" _site/index.html
-          test "$(grep -c '?v=' _site/index.html)" = 4
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - run: python3 tools/sample_players.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data images && git commit -m "Add sample player data" && git push
