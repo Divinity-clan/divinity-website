@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   refresh:
-    # Runs on every push until the website is switched on in Settings, Pages
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -35,3 +35,26 @@ jobs:
           git commit -m "Refresh stats"
           git pull --rebase origin main
           git push
+
+  publish:
+    needs: refresh
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Collect the site files
+        run: mkdir _site && cp -r index.html css js data events images _site/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+      - id: deployment
+        uses: actions/deploy-pages@v5
