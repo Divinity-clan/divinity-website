@@ -1,4 +1,4 @@
-const {STATS,P,LEAD,ACH,CLOG,JOIN,RANKX,CLGS,COX,TOA,TOB,CICON,AICON}=DATA;
+const {STATS,P,LEAD,ACH,CLOG,JOIN,RANKX,CLGS,COX,TOA,TOB,TFA,CICON,AICON}=DATA;
 const RANKS=["owner","deputy owner","soul","maxed","gamer","quester","achiever","raider","explorer","completionist","adventurer","elite","wrath","beast","kandarin","misthalinian","major","captain","lieutenant"];
 const $=id=>document.getElementById(id);
 const ICONS={"owner":"images/ranks/owner.png","deputy owner":"images/ranks/deputy-owner.png","maxed":"images/ranks/maxed.png","gamer":"images/ranks/gamer.png","quester":"images/ranks/quester.png","raider":"images/ranks/raider.png","explorer":"images/ranks/explorer.png","completionist":"images/ranks/completionist.png","adventurer":"images/ranks/adventurer.png","elite":"images/ranks/elite.png","kandarin":"images/ranks/kandarin.png","misthalinian":"images/ranks/misthalinian.png","lieutenant":"images/ranks/lieutenant.png","achiever":"images/ranks/achiever.png","beast":"images/ranks/beast.png","major":"images/ranks/major.png","captain":"images/ranks/captain.png","wrath":"images/ranks/wrath.png","soul":"images/ranks/soul.png"};
@@ -146,6 +146,7 @@ function achList(n){const k=n.toLowerCase(),a=[];
   if(COX[k])a.push(`<img class="aic" src="${COXIMG[COX[k][0]]}" alt="Xeric's ${COX[k][0]}" title="Xeric's ${COX[k][0]} - ${COX[k][1]} CM completions">`);
   if(TOA[k])a.push(`<img class="aic" src="${TOAIMG[TOA[k][0]]}" alt="Icthlarin's shroud tier ${TOA[k][0]}" title="Icthlarin's shroud (tier ${TOA[k][0]}) - ${TOA[k][1]} ToA completions">`);
   if(TOB[k])a.push(`<img class="aic" src="${TOBIMG[TOB[k][0]]}" alt="Sinhaza shroud tier ${TOB[k][0]}" title="Sinhaza shroud (tier ${TOB[k][0]}) - ${TOB[k][1]} ToB completions">`);
+  if(TFA[k])a.push(`<img class="aic" src="images/achievements/tfa-${TFA[k][0]}.png" alt="Living record tier ${TFA[k][0]}" title="Living record (tier ${TFA[k][0]}) - ${TFA[k][1]} Fractured Archive completions">`);
   if(MAXED.has(k))a.push(`<img class="aic" src="${MAXIMG}" alt="Maxed" title="Maxed - 2376 total level">`);
   return a}
 const achHTML=n=>achList(n).join("");

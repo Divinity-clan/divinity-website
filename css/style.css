@@ -113,7 +113,7 @@ td a:hover{color:var(--ac2);text-decoration:underline}
 .three #rec{grid-template-columns:1fr;gap:12px}
 .three .chart{padding:16px}
 .three .crow{grid-template-columns:176px 1fr 28px;gap:8px}
-@media (max-width:1270px){.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.three #leaderboard{grid-column:1/-1}}
+@media (max-width:1285px){.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.three #leaderboard{grid-column:1/-1}}
 @media (max-width:700px){.three{grid-template-columns:minmax(0,1fr);gap:0}}
 @media (max-width:700px){.three{grid-template-columns:minmax(0,1fr);gap:0}}
 .join h2{font-size:26px}
@@ -160,7 +160,7 @@ h1.pt{font-size:clamp(34px,6vw,56px);letter-spacing:-1px;margin:0 0 4px;line-hei
 .evhero p{margin:6px 0 0;color:rgba(255,255,255,.85);font-size:16px}
 @media (prefers-reduced-motion:reduce){.evbox,.evbox::before,.evbox svg{transition:none}}
 .tic{padding:6px 18px}
-.trow{display:grid;grid-template-columns:34px minmax(0,1fr) 136px 90px 110px 146px;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.trow{display:grid;grid-template-columns:34px minmax(0,1fr) 156px 90px 110px 146px;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
 .trow:last-child{border:0}
 .trow .n{color:var(--ac);font-weight:700}
 .trow .who{display:flex;align-items:center;gap:6px;min-width:0}
@@ -172,7 +172,7 @@ h1.pt{font-size:clamp(34px,6vw,56px);letter-spacing:-1px;margin:0 0 4px;line-hei
 .trow .rk{color:var(--mut);font-size:12px;white-space:nowrap;margin-left:4px}
 .trow .d{font-variant-numeric:tabular-nums;font-weight:600;text-align:center;white-space:nowrap}
 @media (min-width:1000px){#memberlist{max-width:980px}}
-@media (min-width:621px) and (max-width:999px){.trow{grid-template-columns:30px minmax(0,1fr) 136px 78px 100px 104px}.trow .who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px}.trow .who .rk{grid-column:2;margin:0}.trow .d{font-size:14px}.trow.thd .d{font-size:11px}.trow .tti{white-space:normal}.trow.thd .tach{font-size:11px}}
+@media (min-width:621px) and (max-width:999px){.trow{grid-template-columns:30px minmax(0,1fr) 150px 74px 96px 96px}.trow .who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px}.trow .who .rk{grid-column:2;margin:0}.trow .d{font-size:14px}.trow.thd .d{font-size:11px}.trow .tti{white-space:normal}.trow.thd .tach{font-size:11px}}
 .trow.thd{padding:4px 0 9px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 .trow.thd .d{font-weight:500}
 .trow.thd .sk.on{color:var(--ac2)}
