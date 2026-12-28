@@ -126,8 +126,8 @@ function span(iso){
 }
 const PRI={"owner":0,"deputy owner":1};
 const JOIN_FIX={"Bringvasline":"2023-05-20"};
-const JOINS=JOIN.map(r=>JOIN_FIX[r[0]]?[r[0],r[1],JOIN_FIX[r[0]]]:r).sort((x,y)=>x[2]<y[2]?-1:x[2]>y[2]?1:((PRI[x[1]]??2)-(PRI[y[1]]??2))||x[0].localeCompare(y[0]));
-let ticShown=15,tk="j",td=1;
+const JOINS=JOIN.map(r=>JOIN_FIX[r[0]]?[r[0],r[1],JOIN_FIX[r[0]],r[3]]:r).sort((x,y)=>x[2]<y[2]?-1:x[2]>y[2]?1:((PRI[x[1]]??2)-(PRI[y[1]]??2))||x[0].localeCompare(y[0]));
+let ticShown=15,tk="a",td=-1;
 const INFIMG="images/achievements/infernal-cape.png";
 const COXIMG={"guard":"images/achievements/cox-guard.png","warrior":"images/achievements/cox-warrior.png","sentinel":"images/achievements/cox-sentinel.png","general":"images/achievements/cox-general.png","champion":"images/achievements/cox-champion.png"};
 const TOAIMG={"1":"images/achievements/toa-1.png","2":"images/achievements/toa-2.png","3":"images/achievements/toa-3.png","4":"images/achievements/toa-4.png","5":"images/achievements/toa-5.png"};
@@ -143,11 +143,14 @@ function achList(n){const k=n.toLowerCase(),a=[];
   return a}
 const achHTML=n=>achList(n).join("");
 const achN=n=>achList(n).length;
+/* members: most achievements first, ties broken by EHP+EHB; every column can be clicked to sort */
 function drawTic(){
-  const arr=JOINS.map((r,i)=>[r,i]);
-  arr.sort((a,b)=>{let c=tk==="m"?a[0][0].toLowerCase().localeCompare(b[0][0].toLowerCase()):(a[0][2]<b[0][2]?-1:a[0][2]>b[0][2]?1:0);if(tk==="t")c=-c;return c*td||a[1]-b[1]});
-  const hc=k=>"sk"+(tk===k?" on "+(td===1?"asc":"desc"):"");
-  $("tic").innerHTML=`<div class="trow thd" id="th"><span></span><span class="${hc("m")}" data-k="m" tabindex="0">Member</span><span class="d ${hc("j")}" data-k="j" tabindex="0">Joined</span><span class="d ${hc("t")}" data-k="t" tabindex="0">Time in clan</span></div>`+arr.slice(0,ticShown).map(([r])=>r).map((r,i)=>`<div class="trow"><span class="n">${i+1}</span><span class="who">${ico(r[1])}<a href="${prof(r[0])}" target="_blank" rel="noopener">${esc(r[0])}</a><span class="rk">${esc(lab(r[1]))}</span>${INFERNAL.has(r[0].toLowerCase())?`<img class="inf" src="${INFIMG}" alt="Infernal cape" title="Infernal cape">`:""}${SOLSET.has(r[0].toLowerCase())?`<img class="inf" src="${QUIVIMG}" alt="Sol Heredit completion" title="Sol Heredit completion">`:""}${COX[r[0].toLowerCase()]?`<img class="inf" src="${COXIMG[COX[r[0].toLowerCase()][0]]}" alt="Xeric's ${COX[r[0].toLowerCase()][0]}" title="Xeric's ${COX[r[0].toLowerCase()][0]} - ${COX[r[0].toLowerCase()][1]} CM completions">`:""}${TOA[r[0].toLowerCase()]?`<img class="inf" src="${TOAIMG[TOA[r[0].toLowerCase()][0]]}" alt="Icthlarin's shroud tier ${TOA[r[0].toLowerCase()][0]}" title="Icthlarin's shroud (tier ${TOA[r[0].toLowerCase()][0]}) - ${TOA[r[0].toLowerCase()][1]} ToA completions">`:""}${TOB[r[0].toLowerCase()]?`<img class="inf" src="${TOBIMG[TOB[r[0].toLowerCase()][0]]}" alt="Sinhaza shroud tier ${TOB[r[0].toLowerCase()][0]}" title="Sinhaza shroud (tier ${TOB[r[0].toLowerCase()][0]}) - ${TOB[r[0].toLowerCase()][1]} ToB completions">`:""}${MAXED.has(r[0].toLowerCase())?`<img class="inf" src="${MAXIMG}" alt="Maxed" title="Maxed - 2376 total level">`:""}</span><span class="d">${new Date(r[2]+"T00:00:00Z").toLocaleDateString([], {year:"numeric",month:"short",day:"numeric",timeZone:"UTC"})}</span><span class="d">${span(r[2])}</span></div>`).join("");
+  const val={m:r=>r[0].toLowerCase(),a:r=>achN(r[0]),h:r=>r[3]||0,j:r=>r[2],t:r=>r[2]}[tk],dir=tk==="t"?-td:td;
+  const arr=JOINS.map((r,i)=>({r,i,v:val(r)}));
+  arr.sort((a,b)=>(tk==="m"?a.v.localeCompare(b.v):a.v<b.v?-1:a.v>b.v?1:0)*dir||(tk==="a"?(b.r[3]||0)-(a.r[3]||0):0)||a.i-b.i);
+  const head=(k,c,t)=>`<span class="${c} sk${tk===k?" on "+(td===1?"asc":"desc"):""}" data-k="${k}" tabindex="0">${t}</span>`;
+  const date=d=>new Date(d+"T00:00:00Z").toLocaleDateString([],{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"});
+  $("tic").innerHTML=`<div class="trow thd" id="th"><span class="n"></span>${head("m","who","Member")}${head("a","tach","Achievements")}${head("h","d thr","EHP+EHB")}${head("j","d tjo","Joined")}${head("t","d tti","Time in clan")}</div>`+arr.slice(0,ticShown).map(({r},i)=>`<div class="trow"><span class="n">${i+1}</span><span class="who">${ico(r[1])}<a href="${prof(r[0])}" target="_blank" rel="noopener">${esc(r[0])}</a><span class="rk">${esc(lab(r[1]))}</span></span><span class="tach">${achHTML(r[0])}</span><span class="d thr">${r[3]==null?"\u2013":f0(r[3])}</span><span class="d tjo">${date(r[2])}</span><span class="d tti">${span(r[2])}</span></div>`).join("");
   $("ticmore").hidden=ticShown>=JOINS.length;$("ticless").hidden=ticShown<=15;
 }
 drawTic();
@@ -158,7 +161,7 @@ const cnt=s=>{let c=0;s.forEach(k=>{if(names.has(k))c++});return c};
 const mx=cnt(MAXED);
 const card=(img,alt,c,label)=>{const p=t?c/t*100:0;return `<div class="card inft"><img src="${img}" alt="${alt}"><div class="ib"><b>${p.toFixed(1)}%</b> <span style="display:inline">${label}</span><span>${c} of ${t} members</span><div class="bar"><i style="width:${p.toFixed(1)}%"></i></div></div></div>`};
 $("inft").innerHTML=card(INFIMG,"Infernal cape",cnt(INFERNAL),"of members with Infernal")+card(QUIVIMG,"Sol Heredit quiver",cnt(SOLSET),"of members with Quiver")+card(MAXIMG,"Maxed",mx,"of members hold the Maxed rank")})();
-function tsort(t){const k=t.dataset.k;if(tk===k)td=-td;else{tk=k;td=1}drawTic()}
+function tsort(t){const k=t.dataset.k;if(tk===k)td=-td;else{tk=k;td=k==="a"||k==="h"?-1:1}drawTic()}
 $("tic").addEventListener("click",e=>{const t=e.target.closest("#th .sk");if(t)tsort(t)});
 $("tic").addEventListener("keydown",e=>{const t=e.target.closest("#th .sk");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tsort(t)}});
 $("ticmore").addEventListener("click",()=>{ticShown=Math.min(JOINS.length,ticShown+25);drawTic()});
