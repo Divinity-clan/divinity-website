@@ -233,14 +233,6 @@ def wiki_image(name):
     return "https://oldschool.runescape.wiki/images/" + urllib.parse.quote(name) + ".png"
 
 
-def fetch_raid_icons():
-    for number in range(1, 6):
-        path = ROOT / "images" / "achievements" / f"tfa-{number}.png"
-        body = None if path.exists() else fetch(wiki_image(f"Living record (tier {number})"))
-        if body and body.startswith(b"\x89PNG"):
-            path.write_bytes(body)
-
-
 def refresh_icons(data):
     wanted = [("CICON", "items", item, [wiki_image(item), wiki_image(re.sub(r" \([^)]*\)$", "", item))])
               for item in dict.fromkeys(row[2] for row in data["CLOG"])]
@@ -281,7 +273,6 @@ def main():
         forget_leavers(data, members)
         if "--hiscores" in sys.argv:
             refresh_hiscores(data, members)
-    attempt("Raid icons", fetch_raid_icons)
     refresh_icons(data)
     save(data)
 
