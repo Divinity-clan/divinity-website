@@ -2,7 +2,8 @@
 
   Wise Old Man    members, ranks, leaderboard, clan totals, achievements, staff stats
   TempleOSRS      collection logs
-  OSRS hiscores   capes, raid tiers, maxed, collection log ranks, total level ranks (--hiscores)
+  OSRS hiscores   capes, raid tiers, maxed, collection log ranks, total level ranks,
+                  and each member's page in data/players (--hiscores)
 
 If a source can't be read, its part of the page keeps the last good data.
 Usage: python tools/refresh.py [--hiscores]
@@ -18,11 +19,14 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data" / "stats.js"
+PLAYERS = ROOT / "data" / "players"
 HEADER = "/* Written by tools/refresh.py. Do not edit by hand. */\nconst DATA = "
 WOM_GROUP = 16242
 TEMPLE_GROUP = 2011
 USER_AGENT = "clan-site-refresh/1.0"
 MAX_TOTAL = 2376
+# Hiscores entries that player pages don't show
+NOT_SHOWN = re.compile(r"^(Grid Points|League Points|Deadman Points|Bounty Hunter|LMS|PvP Arena|Soul Wars Zeal)")
 
 TOTAL_RANKS = [(2300, "gamer"), (2200, "quester"), (2100, "achiever"), (2000, "raider"),
                (1900, "explorer"), (1800, "completionist"), (1700, "adventurer"), (1500, "elite")]
@@ -105,7 +109,8 @@ def refresh_members(data):
     data["STATS"] = {"members": len(members), "ehb": round(sum(m["ehb"] for m in members)),
                      "ehp": round(sum(m["ehp"] for m in members)), "topEhp": round(top["ehp"]),
                      "topEhpName": top["displayName"]}
-    data["JOIN"] = [[m["displayName"], m["role"], m["joined"], round(m["ehp"] + m["ehb"])]
+    data["JOIN"] = [[m["displayName"], m["role"], m["joined"], round(m["ehp"] + m["ehb"]),
+                     m["type"], m["exp"], round(m["ehp"]), round(m["ehb"])]
                     for m in sorted(members, key=lambda m: (m["joined"], m["displayName"].lower()))]
     data["COUNTS"] = {role: sum(m["role"] == role for m in members) for role in data["COUNTS"]}
     return members
@@ -141,7 +146,8 @@ def hiscore(name):
         body = fetch(f"https://secure.runescape.com/m={table}/index_lite.json?player={urllib.parse.quote(name)}")
         if body:
             reply = json.loads(body)
-            return reply["skills"][0]["level"], {a["name"]: max(a["score"], 0) for a in reply["activities"]}
+            skills = {s["name"]: [s["level"], max(s["xp"], 0)] for s in reply["skills"]}
+            return skills, {a["name"]: max(a["score"], 0) for a in reply["activities"]}
     return None
 
 
@@ -158,8 +164,19 @@ def put(data, key, name, value):
         data[key].pop(name, None)
 
 
-def refresh_hiscores(data, members):
-    checked = missing = failed = 0
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def save_player(name, skills, scores):
+    shown = {key: value for key, value in scores.items() if value > 0 and not NOT_SHOWN.match(key)}
+    (PLAYERS / f"{slug(name)}.json").write_text(
+        json.dumps({"skills": skills, "scores": shown}, separators=(",", ":")), encoding="utf-8")
+
+
+def refresh_hiscores(data, members, second_try=False):
+    checked = missing = 0
+    failed = []
     for member in members:
         name = member["displayName"].lower()
         try:
@@ -168,9 +185,9 @@ def refresh_hiscores(data, members):
             warn(f"Hiscores stopped after {checked} members: {error}. The rest keep their last data.")
             break
         except (OSError, ValueError, KeyError) as error:
-            failed += 1
+            failed.append(member)
             print(f"  {member['displayName']}: {error}")
-            if failed >= 10 and not checked:
+            if len(failed) >= 10 and not checked:
                 warn("Hiscores can't be reached. Everyone keeps their last data.")
                 break
             continue
@@ -182,7 +199,9 @@ def refresh_hiscores(data, members):
             if member["role"] in [rank for _, rank in TOTAL_RANKS]:
                 ranks.append(member["role"])
         else:
-            total, score = result
+            skills, score = result
+            total = skills["Overall"][0]
+            save_player(member["displayName"], skills, score)
             logs = score.get("Collections Logged", 0)
             put(data, "INFERNAL", name, score.get("TzKal-Zuk", 0) >= 1)
             put(data, "SOLSET", name, score.get("Sol Heredit", 0) >= 1)
@@ -204,7 +223,10 @@ def refresh_hiscores(data, members):
         if earned:
             ranks.append(min(earned, key=hours.index))
         put(data, "RANKX", name, ranks)
-    print(f"Hiscores: {checked} of {len(members)} checked, {missing} not listed, {failed} failed")
+    print(f"Hiscores: {checked} of {len(members)} checked, {missing} not listed, {len(failed)} failed")
+    if failed and checked and not second_try:
+        time.sleep(20)
+        refresh_hiscores(data, failed, second_try=True)
 
 
 def forget_leavers(data, members):
@@ -212,16 +234,20 @@ def forget_leavers(data, members):
     for key in ("MAXED", "INFERNAL", "SOLSET", "CLGS", "RANKX", "COX", "TOA", "TOB", "TFA"):
         for name in [n for n in data[key] if n not in current]:
             put(data, key, name, None)
+    slugs = {slug(name) for name in current}
+    for path in PLAYERS.glob("*.json"):
+        if path.stem not in slugs:
+            path.unlink()
 
 
 # ---------- icons ----------
 
 def save_icon(urls, folder, name):
-    slug = re.sub(r"[^a-z0-9]+", "-", name.lower().replace("'", "")).strip("-")
+    file_name = slug(name.replace("'", ""))
     for url in urls:
         body = fetch(url)
         if body and body.startswith(b"\x89PNG\r\n\x1a\n") and len(body) < 200_000:
-            path = ROOT / "images" / folder / f"{slug}.png"
+            path = ROOT / "images" / folder / f"{file_name}.png"
             path.write_bytes(body)
             return path.relative_to(ROOT).as_posix()
         time.sleep(0.5)
@@ -265,6 +291,7 @@ def attempt(label, action, *args):
 
 
 def main():
+    PLAYERS.mkdir(exist_ok=True)
     data = load()
     members = attempt("Members and leaderboard", refresh_members, data)
     attempt("Achievements", refresh_achievements, data)
