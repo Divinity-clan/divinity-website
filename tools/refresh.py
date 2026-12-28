@@ -191,7 +191,8 @@ def refresh_hiscores(data, members):
             for key, tiers, names in (
                     ("COX", COX_TIERS, ["Chambers of Xeric: Challenge Mode"]),
                     ("TOA", RAID_TIERS, ["Tombs of Amascut", "Tombs of Amascut: Expert Mode"]),
-                    ("TOB", RAID_TIERS, ["Theatre of Blood", "Theatre of Blood: Hard Mode"])):
+                    ("TOB", RAID_TIERS, ["Theatre of Blood", "Theatre of Blood: Hard Mode"]),
+                    ("TFA", RAID_TIERS, ["The Fractured Archive"])):
                 count = sum(score.get(n, 0) for n in names)
                 reached = tier(count, tiers)
                 put(data, key, name, [reached, count] if reached else None)
@@ -208,7 +209,7 @@ def refresh_hiscores(data, members):
 
 def forget_leavers(data, members):
     current = {m["displayName"].lower() for m in members}
-    for key in ("MAXED", "INFERNAL", "SOLSET", "CLGS", "RANKX", "COX", "TOA", "TOB"):
+    for key in ("MAXED", "INFERNAL", "SOLSET", "CLGS", "RANKX", "COX", "TOA", "TOB", "TFA"):
         for name in [n for n in data[key] if n not in current]:
             put(data, key, name, None)
 
@@ -230,6 +231,14 @@ def save_icon(urls, folder, name):
 def wiki_image(name):
     name = (name[0].upper() + name[1:]).replace(" ", "_")
     return "https://oldschool.runescape.wiki/images/" + urllib.parse.quote(name) + ".png"
+
+
+def fetch_raid_icons():
+    for number in range(1, 6):
+        path = ROOT / "images" / "achievements" / f"tfa-{number}.png"
+        body = None if path.exists() else fetch(wiki_image(f"Living record (tier {number})"))
+        if body and body.startswith(b"\x89PNG"):
+            path.write_bytes(body)
 
 
 def refresh_icons(data):
@@ -272,6 +281,7 @@ def main():
         forget_leavers(data, members)
         if "--hiscores" in sys.argv:
             refresh_hiscores(data, members)
+    attempt("Raid icons", fetch_raid_icons)
     refresh_icons(data)
     save(data)
 
