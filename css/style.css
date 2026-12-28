@@ -101,20 +101,20 @@ td a:hover{color:var(--ac2);text-decoration:underline}
 .three{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,.85fr) minmax(0,.85fr);gap:24px;align-items:start}
 .three table{min-width:590px}
 .ach-c{min-width:60px;line-height:1}
-.achw{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
-.achw .aic{margin:0}
+.achw{display:flex;align-items:center}
+/* the capes are diagonal with empty corners, so they can sit close together */
+.aic+.aic{margin-left:-4px}
 .badge.rk1{padding:2px 6px;line-height:1}
 .badge.rk1 .ic{margin:0;height:15px}
 .three #board td{font-size:14px}
-.ach-c .aic{margin:1px 1px 1px 0}
 .three td.r,.three th.r{white-space:nowrap}
 #board td:nth-child(2){white-space:nowrap}
-.aic{height:17px;width:auto;margin-right:2px;vertical-align:middle;image-rendering:pixelated}
-.three th,.three td{padding:10px 7px}
+.aic{height:calc(var(--h,28)*var(--px,1)*1px);width:auto;max-width:none;vertical-align:middle;image-rendering:pixelated;flex:0 0 auto}
+.three th,.three td{padding:10px 5px}
 .three #rec{grid-template-columns:1fr;gap:12px}
 .three .chart{padding:16px}
 .three .crow{grid-template-columns:176px 1fr 28px;gap:8px}
-@media (max-width:1100px){.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.three #leaderboard{grid-column:1/-1}}
+@media (max-width:1270px){.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.three #leaderboard{grid-column:1/-1}}
 @media (max-width:700px){.three{grid-template-columns:minmax(0,1fr);gap:0}}
 @media (max-width:700px){.three{grid-template-columns:minmax(0,1fr);gap:0}}
 .join h2{font-size:26px}
@@ -161,20 +161,19 @@ h1.pt{font-size:clamp(34px,6vw,56px);letter-spacing:-1px;margin:0 0 4px;line-hei
 .evhero p{margin:6px 0 0;color:rgba(255,255,255,.85);font-size:16px}
 @media (prefers-reduced-motion:reduce){.evbox,.evbox::before,.evbox svg{transition:none}}
 .tic{padding:6px 18px}
-.trow{display:grid;grid-template-columns:34px minmax(0,1fr) 124px 90px 110px 146px;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.trow{display:grid;grid-template-columns:34px minmax(0,1fr) 136px 90px 110px 146px;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
 .trow:last-child{border:0}
 .trow .n{color:var(--ac);font-weight:700}
 .trow .who{display:flex;align-items:center;gap:6px;min-width:0}
 .trow .who a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trow .who a:hover{color:var(--ac2);text-decoration:underline}
-.trow .tach{display:flex;align-items:center;gap:4px}
-.trow .tach .aic{margin:0;flex:0 0 auto}
+.trow .tach{display:flex;align-items:center}
 .trow .thr{color:var(--ac2)}
 .trow.thd .thr{color:var(--mut)}
 .trow .rk{color:var(--mut);font-size:12px;white-space:nowrap;margin-left:4px}
 .trow .d{font-variant-numeric:tabular-nums;font-weight:600;text-align:center;white-space:nowrap}
 @media (min-width:1000px){#memberlist{max-width:980px}}
-@media (min-width:621px) and (max-width:999px){.trow{grid-template-columns:30px minmax(0,1fr) 124px 78px 100px 104px}.trow .who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px}.trow .who .rk{grid-column:2;margin:0}.trow .d{font-size:14px}.trow.thd .d{font-size:11px}.trow .tti{white-space:normal}.trow.thd .tach{font-size:11px}}
+@media (min-width:621px) and (max-width:999px){.trow{grid-template-columns:30px minmax(0,1fr) 136px 78px 100px 104px}.trow .who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px}.trow .who .rk{grid-column:2;margin:0}.trow .d{font-size:14px}.trow.thd .d{font-size:11px}.trow .tti{white-space:normal}.trow.thd .tach{font-size:11px}}
 .trow.thd{padding:4px 0 9px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 .trow.thd .d{font-weight:500}
 .trow.thd .sk.on{color:var(--ac2)}
@@ -409,7 +408,7 @@ nav .navlinks{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:4px
 nav .navlinks a{padding:10px 4px;font-size:14px;letter-spacing:0;text-align:center}
 nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 }
-@media (max-width:350px){nav .navlinks a{font-size:13px}nav .navlinks a.joinbtn{padding-inline:10px}}
+@media (max-width:350px){.aic+.aic{margin-left:-8px}nav .navlinks a{font-size:13px}nav .navlinks a.joinbtn{padding-inline:10px}}
 @media (max-width:620px){
 .search kbd{display:none}
 .wrap{padding:0 14px}

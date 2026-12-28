@@ -122,6 +122,9 @@ $("joinbadges").innerHTML=document.querySelector("#herosec .badges").innerHTML+'
 /* keep helmet pixels whole on any screen scaling: each game pixel = a whole number of screen pixels */
 function fitHelms(){const d=window.devicePixelRatio||1,p=Math.max(1,Math.round(3*d));document.querySelectorAll("#joinbadges img").forEach(i=>{i.style.height=(p*13/d)+"px"})}
 fitHelms();addEventListener("resize",fitHelms);
+/* same for the achievement icons: shown at their real size so no pixels are dropped */
+function fitIcons(){const d=window.devicePixelRatio||1;document.documentElement.style.setProperty("--px",Math.max(1,Math.floor(d+.25))/d)}
+fitIcons();addEventListener("resize",fitIcons);
 function span(iso){
   const a=new Date(iso+"T00:00:00Z"),b=new Date();
   let m=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();
@@ -141,12 +144,12 @@ const TOAIMG={"1":"images/achievements/toa-1.png","2":"images/achievements/toa-2
 const TOBIMG={"1":"images/achievements/tob-1.png","2":"images/achievements/tob-2.png","3":"images/achievements/tob-3.png","4":"images/achievements/tob-4.png","5":"images/achievements/tob-5.png"};
 const QUIVIMG="images/achievements/dizanas-quiver.png";
 function achList(n){const k=n.toLowerCase(),a=[];
-  if(INFERNAL.has(k))a.push(`<img class="aic" src="${INFIMG}" alt="Infernal cape" title="Infernal cape">`);
-  if(SOLSET.has(k))a.push(`<img class="aic" src="${QUIVIMG}" alt="Sol Heredit completion" title="Sol Heredit completion">`);
-  if(COX[k])a.push(`<img class="aic" src="${COXIMG[COX[k][0]]}" alt="Xeric's ${COX[k][0]}" title="Xeric's ${COX[k][0]} - ${COX[k][1]} CM completions">`);
-  if(TOA[k])a.push(`<img class="aic" src="${TOAIMG[TOA[k][0]]}" alt="Icthlarin's shroud tier ${TOA[k][0]}" title="Icthlarin's shroud (tier ${TOA[k][0]}) - ${TOA[k][1]} ToA completions">`);
-  if(TOB[k])a.push(`<img class="aic" src="${TOBIMG[TOB[k][0]]}" alt="Sinhaza shroud tier ${TOB[k][0]}" title="Sinhaza shroud (tier ${TOB[k][0]}) - ${TOB[k][1]} ToB completions">`);
-  if(MAXED.has(k))a.push(`<img class="aic" src="${MAXIMG}" alt="Maxed" title="Maxed - 2376 total level">`);
+  if(INFERNAL.has(k))a.push(`<img class="aic" style="--h:29" src="${INFIMG}" alt="Infernal cape" title="Infernal cape">`);
+  if(SOLSET.has(k))a.push(`<img class="aic" style="--h:28" src="${QUIVIMG}" alt="Sol Heredit completion" title="Sol Heredit completion">`);
+  if(COX[k])a.push(`<img class="aic" style="--h:30" src="${COXIMG[COX[k][0]]}" alt="Xeric's ${COX[k][0]}" title="Xeric's ${COX[k][0]} - ${COX[k][1]} CM completions">`);
+  if(TOA[k])a.push(`<img class="aic" style="--h:${TOA[k][0]===1?27:28}" src="${TOAIMG[TOA[k][0]]}" alt="Icthlarin's shroud tier ${TOA[k][0]}" title="Icthlarin's shroud (tier ${TOA[k][0]}) - ${TOA[k][1]} ToA completions">`);
+  if(TOB[k])a.push(`<img class="aic" style="--h:${TOB[k][0]===5?24:23}" src="${TOBIMG[TOB[k][0]]}" alt="Sinhaza shroud tier ${TOB[k][0]}" title="Sinhaza shroud (tier ${TOB[k][0]}) - ${TOB[k][1]} ToB completions">`);
+  if(MAXED.has(k))a.push(`<img class="aic" style="--h:29" src="${MAXIMG}" alt="Maxed" title="Maxed - 2376 total level">`);
   return a}
 const achHTML=n=>achList(n).join("");
 const achN=n=>achList(n).length;
