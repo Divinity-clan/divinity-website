@@ -27,6 +27,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main # the newest version, even if this run had to wait for another one
       - name: Refresh stats
         run: python3 tools/refresh.py ${{ (inputs.hiscores || github.event.schedule == '47 2,8,14,20 * * *') && '--hiscores' || '' }}
       - name: Save changes
@@ -36,7 +38,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh stats"
-          git pull --rebase origin main
+          git pull --rebase -X theirs origin main # if both changed the same line, keep these newer stats
           git push
 
   publish:
