@@ -102,14 +102,13 @@ td a:hover{color:var(--ac2);text-decoration:underline}
 .three table{min-width:590px}
 .ach-c{min-width:60px;line-height:1}
 .achw{display:flex;align-items:center}
-/* the capes are diagonal with empty corners, so they can sit close together */
-.aic+.aic{margin-left:-4px}
+.aic+.aic{margin-left:1px}
 .badge.rk1{padding:2px 6px;line-height:1}
 .badge.rk1 .ic{margin:0;height:15px}
 .three #board td{font-size:14px}
 .three td.r,.three th.r{white-space:nowrap}
 #board td:nth-child(2){white-space:nowrap}
-.aic{height:calc(var(--h,28)*var(--px,1)*1px);width:auto;max-width:none;vertical-align:middle;image-rendering:pixelated;flex:0 0 auto}
+.aic{height:21px;width:auto;max-width:none;vertical-align:middle;flex:0 0 auto}
 .three th,.three td{padding:10px 5px}
 .three #rec{grid-template-columns:1fr;gap:12px}
 .three .chart{padding:16px}
@@ -408,7 +407,7 @@ nav .navlinks{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:4px
 nav .navlinks a{padding:10px 4px;font-size:14px;letter-spacing:0;text-align:center}
 nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 }
-@media (max-width:350px){.aic+.aic{margin-left:-8px}nav .navlinks a{font-size:13px}nav .navlinks a.joinbtn{padding-inline:10px}}
+@media (max-width:350px){.aic+.aic{margin-left:-2px}nav .navlinks a{font-size:13px}nav .navlinks a.joinbtn{padding-inline:10px}}
 @media (max-width:620px){
 .search kbd{display:none}
 .wrap{padding:0 14px}
