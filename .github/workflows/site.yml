@@ -1,0 +1,37 @@
+name: Update stats and publish site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 1-23/3 * * *"   # Wise Old Man and TempleOSRS, every 3 hours
+    - cron: "47 2,8,14,20 * * *" # the same plus OSRS hiscores, every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    # Runs on every push until the website is switched on in Settings, Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Refresh stats
+        run: python3 tools/refresh.py ${{ github.event.schedule != '17 1-23/3 * * *' && '--hiscores' || '' }}
+      - name: Save changes
+        run: |
+          git add data images
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh stats"
+          git pull --rebase origin main
+          git push

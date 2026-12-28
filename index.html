@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Divinity OSRS – Leaderboard, Ranks &amp; Events</title>
+<meta name="description" content="Divinity: 1500 Total+ Iron Only OSRS clan. Active &amp; welcoming community with active events.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i><canvas id="fx"></canvas></div>
+<nav><div class="navin"><a class="logo" href="#" aria-label="Divinity home"><img src="images/ui/divinity-logo.png" alt="Divinity logo"></a><div class="navlinks"><a href="#">Home</a><a href="#memberlist">Members</a><a href="#ranksystem">Rank System</a><a href="#staff">Staff Team</a><a class="joinbtn" href="#join">Join Divinity</a></div><span class="navsp"></span></div></nav>
+<header class="hero" id="herosec"><div class="wrap">
+  <h1>Divi<span>nity</span></h1>
+  <div class="orn" aria-hidden="true"><i></i></div>
+  <p class="tag">Ironman Clan</p>
+  <div class="badges"><img src="images/ui/ironman.png" alt="Ironman" title="Ironman"><img src="images/ui/hardcore-ironman.png" alt="Hardcore Ironman" title="Hardcore Ironman"><img src="images/ui/ultimate-ironman.png" alt="Ultimate Ironman" title="Ultimate Ironman"><img src="images/ui/group-ironman.png" alt="Group Ironman" title="Group Ironman"></div>
+  <div class="links">
+    <a class="pill primary apply" href="https://discord.gg/divinityrs" target="_blank" rel="noopener"><img class="dico" src="images/ui/discord.png" alt="">Apply Now</a>
+    <a class="pill primary apply" href="https://templeosrs.com/groups/overview.php?id=2011" target="_blank" rel="noopener"><img class="tico" src="images/ui/templeosrs.png" alt="">TempleOSRS</a>
+    <a class="pill primary apply" href="https://wiseoldman.net/groups/16242" target="_blank" rel="noopener"><img class="wico" src="images/ui/wise-old-man.png" alt="">Wise Old Man</a>
+  </div>
+</div></header>
+
+
+<main class="wrap" id="homeview">
+  <section><div class="grid">
+    <div class="card stat"><span>Members</span><b id="stM">219</b><small>World 484 Home</small></div>
+    <div class="card stat"><span>Total Clan EHB</span><b><img class="sico" src="images/ui/stat.png" alt=""><em id="stB">76,144</em></b><small>Average <em id="avB">0</em> Per Member</small></div>
+    <div class="card stat"><span>Total Clan EHP</span><b><img class="sico" src="images/ui/stat-2.png" alt=""><em id="stP">193,121</em></b><small>Average <em id="avP">0</em> Per Member</small></div>
+    <a class="card stat evc" id="evcard" href="#events" aria-label="Clan Events"><div class="evn">Clan Events</div></a>
+  </div></section>
+
+
+  <div class="three">
+  <section id="leaderboard">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 10px"><h2 style="margin:0">Leaderboard</h2><label class="search" style="margin:0;flex:1 1 220px;max-width:340px;padding:0 10px"><input id="q" type="search" placeholder="Find a player (Enter opens profile)" autocomplete="off"><kbd>/</kbd></label></div>
+    <div class="card scroll"><table>
+      <thead id="bh"><tr><th data-k="0" class="sk" tabindex="0">#</th><th data-k="1" class="sk" tabindex="0">Player</th><th data-k="2" class="sk" tabindex="0">Rank</th><th data-k="3" class="r sk" tabindex="0">Total XP</th><th data-k="4" class="r sk" tabindex="0">EHP</th><th data-k="5" class="r sk" tabindex="0">EHB</th><th data-k="7" class="r sk" tabindex="0">EHP+EHB</th><th data-k="6" class="sk" tabindex="0">Achievements</th></tr></thead>
+      <tbody id="board"></tbody>
+    </table></div>
+    <button class="pill" id="more" type="button">Show more (top 50)</button>
+  </section>
+
+  <section id="records">
+    <h2>Achievements</h2>
+    <div class="card ach" id="ach"></div>
+    <button class="pill" id="achmore" type="button">Show more</button>
+  </section>
+  <section id="collections">
+    <h2>Collection Logs</h2>
+    <div class="card clog" id="clog"></div>
+    <button class="pill" id="clogmore" type="button">Show more</button>
+  </section>
+  </div>
+
+</main>
+<main class="wrap" id="ranksview" hidden>
+  <section id="chart" class="staffpage ranksfull">
+    <a class="back" href="#">&larr; Back to home</a>
+    <h1 class="pt">Rank System</h1>
+    <p class="sub">Click a rank to see who holds it</p>
+    <div class="rkgrid"><div class="card chart" id="chartbox"></div><div class="card chart" id="chartbox2"></div></div>
+  </section>
+</main>
+<main class="wrap" id="membersview" hidden>
+  <section id="memberlist" class="staffpage ranksfull">
+    <a class="back" href="#">&larr; Back to home</a>
+    <h1 class="pt">Members</h1>
+    <div id="inft" aria-live="polite"></div>
+    <div class="card tic" id="tic"></div>
+    <div class="tbtns"><button class="pill" id="ticmore" type="button">Show more</button><button class="pill" id="ticless" type="button">Show less</button></div>
+  </section>
+</main>
+<main class="wrap" id="staffview" hidden>
+  <section id="leadership" class="staffpage">
+    <a class="back" href="#">&larr; Back to home</a>
+    <h1 class="pt">Staff Team</h1>
+    <p class="sub">Meet the staff team</p>
+    <div class="grid" id="lead"></div>
+  </section>
+</main>
+
+
+<main class="wrap" id="joinview" hidden>
+  <section id="joinpage" class="staffpage ranksfull joinpg">
+    <a class="back" href="#">&larr; Back to home</a>
+    <h1 class="pt">Join Divinity</h1>
+    <p class="sub">An active, welcoming iron-only clan for players with 1500 total level and up.</p>
+    <div class="card" style="margin-bottom:16px"><h3>About Us</h3><p class="sub" style="margin:0 0 12px">Divinity is an ironman-only clan, founded on January 26th, 2023 by Roman &amp; Larken.</p><p class="sub" style="margin:0">Our veteran staff and member base are welcoming and always happy to teach newer players. With a full event calendar of bingos, weekly events and community events, Divinity offers a mix of active community and competitive events that's hard to find elsewhere.</p></div>
+    <div class="grid">
+      <div class="card"><h3>Requirements</h3><ul class="jl"><li>You must have a minimum of 1500 total level ingame to be eligible to join.</li><li>We accept the current account types:<div class="badges jb" id="joinbadges"></div></li><li>Follow rules that are enforced by the clan.</li><li>Discord is a requirement of the clan.</li></ul></div>
+      <div class="card"><h3>How to join</h3><ol class="jl"><li>Navigate to the Discord with the link below or at the top of the website</li><li>Read &amp; accept rules to gain additional access to the Discord.</li><li>Navigate to #join-divinity on the server</li><li>Hit apply now, fill out the application and a member of staff will assist you the rest of the way.</li></ol></div>
+    </div>
+    <div class="links"><a class="pill primary apply" href="https://discord.gg/divinityrs" target="_blank" rel="noopener">Apply on Discord</a></div>
+  </section>
+</main>
+
+<main class="wrap" id="eventsview" hidden>
+  <section id="eventspage" class="staffpage">
+    <a class="back" href="#">&larr; Back to home</a>
+    <div class="card upcard"><h3 style="margin:0 0 6px;font-size:19px;color:var(--ac2)">Upcoming events</h3><p class="sub" id="upnone" style="margin:0">Events and competitions are announced in the Divinity Discord.</p>
+      <div class="upev" id="upev" hidden>
+        <button type="button" class="pevthumb" id="upimg" aria-label="View bingo board preview"><img src="images/events/upcoming.jpg" width="1280" height="721" alt="Divinity Bingo board preview, coming soon"></button>
+        <div>
+          <div class="pevtop"><span class="pevtag">Bingo</span><span class="pevst" id="upst">Upcoming</span></div>
+          <h2>Divinity Bingo #14</h2>
+          <dl><dt>Starts</dt><dd>Thursday, January 14, 2027, <span>12:00 PM EST</span></dd><dt>Ends</dt><dd>Sunday, January 17, 2027, <span>11:59 PM EST</span></dd></dl>
+          <div class="upcl" id="upcl">Starts in</div>
+          <div class="upcd"><div><b id="upd">0</b><span>days</span></div><div><b id="uph">0</b><span>hours</span></div><div><b id="upm">0</b><span>minutes</span></div><div><b id="ups">0</b><span>seconds</span></div></div>
+          <a class="pill primary apply" href="https://discord.gg/divinityrs" target="_blank" rel="noopener">Join on Discord</a>
+        </div>
+      </div></div>
+    <div class="pev" id="pev">
+      <div class="pevh"><h2>Past events</h2>
+      </div>
+      <div class="pevtypes" id="pevtypes"></div>
+      <div class="pevgrid">
+        <nav class="pevside" id="pevmons" aria-label="Months"></nav>
+        <div class="pevmain">
+          <div id="pevchamp"></div>
+          <div class="pevlist" id="pevlist"></div>
+        </div>
+      </div>
+      <button class="pill" id="evmore" type="button" hidden>Show more</button>
+    </div>
+    <div class="pevlb" id="pevlb" hidden role="dialog" aria-modal="true" aria-label="Bingo board"><button type="button" class="pevx" id="pevlbx" aria-label="Close">&times;</button><img id="pevlbimg" alt="Bingo board"></div>
+<div class="pevmodal" id="pevmodal" hidden role="dialog" aria-modal="true"><div class="pevdlg" id="pevdlg" tabindex="-1"></div></div>
+    <div class="links" style="margin-top:20px"><a class="pill primary apply" href="https://discord.gg/divinityrs" target="_blank" rel="noopener">Join the Discord</a></div>
+  </section>
+</main>
+
+<footer>© <span id="yr"></span> Divinity · Ironman clan since 2023</footer>
+<script src="data/stats.js"></script>
+<script src="events/events.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
