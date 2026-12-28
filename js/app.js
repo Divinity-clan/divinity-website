@@ -123,6 +123,15 @@ function route(){
   else window.scrollTo(0,0);
 }
 addEventListener("hashchange",route);
+/* Home links use "#": show the plain address without it */
+const plainURL=()=>location.pathname+location.search;
+document.addEventListener("click",e=>{
+  if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!e.target.closest('a[href="#"]'))return;
+  e.preventDefault();
+  if(location.hash)history.pushState(null,"",plainURL());
+  route();
+});
+if(location.href.endsWith("#"))history.replaceState(null,"",plainURL());
 $("joinbadges").innerHTML=document.querySelector("#herosec .badges").innerHTML+'<img src="images/ui/hardcore-group-ironman.png" alt="Hardcore Group Ironman" title="Hardcore Group Ironman">';
 /* keep helmet pixels whole on any screen scaling: each game pixel = a whole number of screen pixels */
 function fitHelms(){const d=window.devicePixelRatio||1,p=Math.max(1,Math.round(3*d));document.querySelectorAll("#joinbadges img").forEach(i=>{i.style.height=(p*13/d)+"px"})}
