@@ -1,4 +1,4 @@
-const {STATS,P,LEAD,ACH,CLOG,JOIN,RANKX,CLGS,COX,TOA,TOB,TFA,CICON,AICON}=DATA;
+const {STATS,P,LEAD,ACH,CLOG,JOIN,RANKX,CLGS,COX,TOA,TOB,TFA,CICON,AICON,EHBRATE}=DATA;
 const RANKS=["owner","deputy owner","soul","maxed","gamer","quester","achiever","raider","explorer","completionist","adventurer","elite","wrath","beast","kandarin","misthalinian","major","captain","lieutenant"];
 const $=id=>document.getElementById(id);
 const ICONS={"owner":"images/ranks/owner.png","deputy owner":"images/ranks/deputy-owner.png","maxed":"images/ranks/maxed.png","gamer":"images/ranks/gamer.png","quester":"images/ranks/quester.png","raider":"images/ranks/raider.png","explorer":"images/ranks/explorer.png","completionist":"images/ranks/completionist.png","adventurer":"images/ranks/adventurer.png","elite":"images/ranks/elite.png","kandarin":"images/ranks/kandarin.png","misthalinian":"images/ranks/misthalinian.png","lieutenant":"images/ranks/lieutenant.png","achiever":"images/ranks/achiever.png","beast":"images/ranks/beast.png","major":"images/ranks/major.png","captain":"images/ranks/captain.png","wrath":"images/ranks/wrath.png","soul":"images/ranks/soul.png"};

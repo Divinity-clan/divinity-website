@@ -479,6 +479,12 @@ nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 .pkc img{width:26px;height:26px;object-fit:contain}
 .pkc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
 .pkc b{font-variant-numeric:tabular-nums}
+.pkc b small{color:var(--mut);font-weight:400;font-size:12px;margin-right:10px}
+@media (max-width:360px){.pkc b small{display:none}}
+.pbhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}#player .pbhead h3{margin:0}
+.psort{display:flex;padding:3px;border:1px solid var(--line);border-radius:999px}
+.psort button{font:inherit;font-size:13px;padding:5px 13px;border:0;border-radius:999px;background:none;color:var(--mut);cursor:pointer}
+.psort button:hover{color:var(--tx)}.psort button[aria-pressed=true]{background:var(--royal);color:#fff}
 .pkc.more{display:none}#pboss.all .pkc.more{display:grid}
 .prew{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .prew li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(139,92,246,.07)}

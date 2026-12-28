@@ -1,6 +1,7 @@
 """Refreshes data/stats.js from public sources. No keys or logins are used.
 
-  Wise Old Man    members, ranks, leaderboard, clan totals, achievements, staff stats
+  Wise Old Man    members, ranks, leaderboard, clan totals, achievements, staff stats,
+                  kills per hour behind each boss's EHB
   TempleOSRS      collection logs
   OSRS hiscores   capes, raid tiers, maxed, collection log ranks, total level ranks,
                   and each member's page in data/players (--hiscores)
@@ -123,6 +124,17 @@ def refresh_achievements(data):
     data["ACH"] = [[a["player"]["displayName"], a["player"]["username"], a["player"]["type"], a["name"], a["measure"],
                     a["threshold"], a["createdAt"], round(a["player"]["exp"]), round(a["player"]["ehp"]),
                     round(a["player"]["ehb"]), a["metric"]] for a in rows]
+
+
+def refresh_boss_rates(data):
+    """Kills per hour for each boss: EHB = kills / rate. Ultimates and regular accounts have their own rates."""
+    rates = {}
+    for kind in ("ironman", "ultimate", "main"):
+        rows = fetch_json(f"https://api.wiseoldman.net/v2/efficiency/rates?metric=ehb&type={kind}")
+        rates[kind] = {row["boss"]: row["rate"] for row in rows if row["rate"] > 0}
+        if len(rates[kind]) < 40:
+            raise ValueError(f"only {len(rates[kind])} {kind} boss rates returned")
+    data["EHBRATE"] = rates
 
 
 # ---------- TempleOSRS ----------
@@ -295,6 +307,7 @@ def main():
     data = load()
     members = attempt("Members and leaderboard", refresh_members, data)
     attempt("Achievements", refresh_achievements, data)
+    attempt("Boss rates", refresh_boss_rates, data)
     attempt("Collection logs", refresh_collection_logs, data)
     if members:
         forget_leavers(data, members)

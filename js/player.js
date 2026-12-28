@@ -13,6 +13,15 @@ const statIcon = n => `images/metrics/${ICON_NAMES[n] || n.toLowerCase().replace
 const statImg = n => `<img src="${statIcon(n)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
 const shortXP = v => v >= 1e9 ? (v/1e9).toFixed(2)+"B" : v >= 1e6 ? (v/1e6).toFixed(1)+"M" : v >= 1e3 ? Math.round(v/1e3)+"K" : String(v);
 
+/* boss list order, kept while moving between players: "kc" or "ehb" */
+let bossSort = "kc";
+/* a boss's EHB the way Wise Old Man counts it: kills / kills per hour for the account type. null = no rate */
+function bossEHB(type, name, kills){
+  const rates = EHBRATE[type === "hardcore" ? "ironman" : type] || EHBRATE.main;
+  const rate = rates[name.toLowerCase().replace(/'/g,"").replace(/[^a-z0-9]+/g,"_")];
+  return rate ? kills / rate : null;
+}
+
 function loadPlayer(name){
   const key = name.toLowerCase();
   return fetch("data/players/" + key.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") + ".json")
@@ -69,7 +78,15 @@ function showPlayer(asked){
     const skills = SKILL_GRID.map(n => { const s = d.skills[n] || [1,0]; return `<div class="psk${s[0] >= 99 ? " max" : ""}" title="${n}: ${f0(Math.max(0,s[1]))} XP">${statImg(n)}<b>${s[0]}</b><small>${shortXP(Math.max(0,s[1]))}</small></div>`; }).join("");
     const kc = (n, label) => `<div class="pkc">${statImg(n)}<span>${esc(label || n)}</span><b>${has(n) ? f0(has(n)) : "–"}</b></div>`;
     const raidNames = RAIDS.map(r => r[0]);
-    const bosses = Object.keys(sc).filter(n => !raidNames.includes(n) && !OTHER.includes(n) && !HIDDEN.test(n) && !/^Clue Scrolls/.test(n)).sort((a,b) => sc[b] - sc[a]);
+    const bosses = Object.keys(sc).filter(n => !raidNames.includes(n) && !OTHER.includes(n) && !HIDDEN.test(n) && !/^Clue Scrolls/.test(n))
+      .map(n => ({n, kc: sc[n], ehb: bossEHB(member[4], n, sc[n])}));
+    const bossRows = () => {
+      const byEHB = bossSort === "ehb";
+      return bosses.sort((a,b) => (byEHB ? (b.ehb ?? -1) - (a.ehb ?? -1) : 0) || b.kc - a.kc).map((x,i) => {
+        const hours = x.ehb === null ? "–" : x.ehb.toFixed(1);
+        return `<div class="pkc${i > 17 ? " more" : ""}" title="${esc(x.n)}: ${f0(x.kc)} kills, ${x.ehb === null ? "no EHB rate" : hours + " EHB"}">${statImg(x.n)}<span>${esc(x.n)}</span><b>${byEHB ? `<small>${f0(x.kc)} kc</small>${hours}` : f0(x.kc)}</b></div>`;
+      }).join("");
+    };
     const clues = Object.keys(sc).filter(n => /^Clue Scrolls/.test(n));
     const rewards = playerRewards(key);
     const drops = CLOG.filter(c => c[0].toLowerCase() === key), ach = ACHV.filter(a => a[0].toLowerCase() === key), evs = playerEvents(key);
@@ -87,8 +104,12 @@ function showPlayer(asked){
       <div class="pcol">
         <div class="card"><h3>Achievements</h3>${rewards.length ? `<ul class="prew">${rewards.join("")}</ul>` : `<p class="sub pnone">No capes or raid rewards yet.</p>`}</div>
         <div class="card"><h3>Raids</h3><div class="pkcs">${RAIDS.map(r => kc(r[0], r[1])).join("")}</div></div>
-        <div class="card"><h3>Bosses</h3><div class="pkcs" id="pboss">${bosses.map((n,i) => kc(n).replace('class="pkc"', i > 17 ? 'class="pkc more"' : 'class="pkc"')).join("") || `<p class="sub pnone">No boss kills on the hiscores.</p>`}</div>${bosses.length > 18 ? `<button class="pill" type="button" id="pbmore">Show all ${bosses.length} bosses</button>` : ""}</div>
+        <div class="card"><div class="pbhead"><h3>Bosses</h3>${bosses.length ? `<div class="psort" role="group" aria-label="Sort bosses by"><button type="button" data-sort="kc">Kill count</button><button type="button" data-sort="ehb">EHB</button></div>` : ""}</div><div class="pkcs" id="pboss">${bosses.length ? "" : `<p class="sub pnone">No boss kills on the hiscores.</p>`}</div>${bosses.length > 18 ? `<button class="pill" type="button" id="pbmore">Show all ${bosses.length} bosses</button>` : ""}</div>
       </div></div>`;
+    const sorts = box.querySelectorAll(".psort button");
+    const drawBosses = () => { $("pboss").innerHTML = bossRows(); sorts.forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === bossSort)); };
+    if (bosses.length) drawBosses();
+    sorts.forEach(b => b.addEventListener("click", () => { bossSort = b.dataset.sort; drawBosses(); }));
     const more = $("pbmore");
     if (more) more.addEventListener("click", () => { const open = $("pboss").classList.toggle("all"); more.textContent = open ? "Show fewer" : `Show all ${bosses.length} bosses`; });
   });
