@@ -9,6 +9,10 @@ const tico=t=>TICONS[t]?`<img class="ic" src="${TICONS[t]}" alt="">`:"";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const f0=n=>Math.round(n).toLocaleString("en-US");
 const prof=n=>"https://wiseoldman.net/players/"+encodeURIComponent(n);
+/* members open their page on this site; anyone else opens on Wise Old Man */
+const MEMBER={};JOIN.forEach(m=>MEMBER[m[0].toLowerCase()]=m);
+const hasPage=n=>!!MEMBER[n.toLowerCase()]&&(!window.PLAYER_SAMPLES||!!window.PLAYER_SAMPLES[n.toLowerCase()]);
+const plink=n=>hasPage(n)?`href="#player/${encodeURIComponent(MEMBER[n.toLowerCase()][0])}"`:`href="${prof(n)}" target="_blank" rel="noopener"`;
 let shown=15,sk=7,sd=-1;
 function draw(f){
   f=(f||"").toLowerCase();
@@ -20,14 +24,14 @@ function draw(f){
   document.querySelectorAll("#bh .sk").forEach(t=>{const on=+t.dataset.k===sk;t.classList.toggle("on",on);t.classList.toggle("asc",on&&sd===1);t.classList.toggle("desc",on&&sd===-1)});
   $("more").style.display=f?"none":"";
   $("more").textContent=shown<50?"Show more (top 50)":"Show less (top 15)";
-  $("board").innerHTML=rows.length?rows.map(({p,pos})=>`<tr><td class="n">${pos}</td><td><span class="tyi" title="${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}">${tico(p[2])}</span><a href="${prof(p[0])}" target="_blank" rel="noopener">${esc(p[0])}</a></td><td><span class="badge">${ico(p[1])}${esc(lab(p[1]))}</span></td><td class="r">${f0(p[3])}</td><td class="r">${f0(p[4])}</td><td class="r">${f0(p[5])}</td><td class="r">${f0(p[4]+p[5])}</td><td class="ach-c"><span class="achw">${achHTML(p[0])}</span></td></tr>`).join(""):`<tr><td colspan="8">Not in the top 50. Press Enter to open their Wise Old Man profile.</td></tr>`;
+  $("board").innerHTML=rows.length?rows.map(({p,pos})=>`<tr><td class="n">${pos}</td><td><span class="tyi" title="${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}">${tico(p[2])}</span><a ${plink(p[0])}>${esc(p[0])}</a></td><td><span class="badge">${ico(p[1])}${esc(lab(p[1]))}</span></td><td class="r">${f0(p[3])}</td><td class="r">${f0(p[4])}</td><td class="r">${f0(p[5])}</td><td class="r">${f0(p[4]+p[5])}</td><td class="ach-c"><span class="achw">${achHTML(p[0])}</span></td></tr>`).join(""):`<tr><td colspan="8">Not in the top 50. Press Enter to open their Wise Old Man profile.</td></tr>`;
 }
 function sortBy(t){const k=+t.dataset.k;if(sk===k)sd=-sd;else{sk=k;sd=(k>=3)?-1:1}shown=20;draw($("q").value)}
 $("bh").addEventListener("click",e=>{const t=e.target.closest(".sk");if(t)sortBy(t)});
 $("bh").addEventListener("keydown",e=>{const t=e.target.closest(".sk");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sortBy(t)}});
 $("more").addEventListener("click",()=>{shown=shown<50?50:15;draw("")});
 $("q").addEventListener("input",e=>draw(e.target.value));
-$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim())window.open(prof(e.target.value.trim()),"_blank","noopener")});
+$("q").addEventListener("keydown",e=>{const n=e.target.value.trim();if(e.key!=="Enter"||!n)return;if(hasPage(n))location.hash="player/"+encodeURIComponent(n);else window.open(prof(n),"_blank","noopener")});
 document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==$("q")){e.preventDefault();$("q").focus()}});
 const MAXED=new Set(DATA.MAXED),INFERNAL=new Set(DATA.INFERNAL),SOLSET=new Set(DATA.SOLSET);
 const MAXIMG="images/achievements/maxed.png";
@@ -47,7 +51,7 @@ function toggleRank(row){
   const rw=row.parentElement,box=rw.querySelector(".mem"),open=box.hidden;
   if(open&&!box.dataset.f){
     const r=rw.dataset.r,list=JOINS.filter(m=>r==="maxed"?MAXED.has(m[0].toLowerCase()):(r==="kandarin"||r==="misthalinian")?clTier(m[0].toLowerCase())===r:(RXR.includes(r)?(RANKX[m[0].toLowerCase()]||[]).includes(r):m[1]===r));
-    box.innerHTML=list.length?list.map(m=>`<a href="${prof(m[0])}" target="_blank" rel="noopener">${esc(m[0])}</a>`).join(""):`<em>No members found</em>`;
+    box.innerHTML=list.length?list.map(m=>`<a ${plink(m[0])}>${esc(m[0])}</a>`).join(""):`<em>No members found</em>`;
     box.dataset.f="1";
   }
   box.hidden=!open;row.setAttribute("aria-expanded",open);rw.classList.toggle("open",open);
@@ -101,7 +105,7 @@ let achShown=10;
 function drawAch(){
   $("ach").innerHTML=ACHV.slice(0,achShown).map(a=>{
     const [dn,un,ty,name,meas,thr,at,xp,ehp,ehb]=a;
-    return `<details><summary><span class="t">${AICON[a[10]]?`<img class="ai" src="${AICON[a[10]]}" alt="">`:""} ${esc(name)}</span><span class="m">${tico(ty)}<a href="${prof(un)}" target="_blank" rel="noopener">${esc(dn)}</a> \u00b7 ${ago(at)}</span></summary>
+    return `<details><summary><span class="t">${AICON[a[10]]?`<img class="ai" src="${AICON[a[10]]}" alt="">`:""} ${esc(name)}</span><span class="m">${tico(ty)}<a ${plink(un)}>${esc(dn)}</a> \u00b7 ${ago(at)}</span></summary>
     <dl><dt>Player</dt><dd>${esc(dn)}</dd><dt>Account</dt><dd>${esc(TYPE[ty]||ty)}</dd><dt>${esc(MEAS[meas]||meas)} threshold</dt><dd>${f0(thr)}</dd><dt>Total XP</dt><dd>${f0(xp)}</dd><dt>EHP</dt><dd>${f0(ehp)}</dd><dt>EHB</dt><dd>${f0(ehb)}</dd><dt>Achieved</dt><dd>${new Date(at).toLocaleString([], {dateStyle:"medium",timeStyle:"short"})}</dd></dl></details>`}).join("");
   $("achmore").style.display=ACHV.length>10?"":"none";
   $("achmore").textContent=achShown<ACHV.length?"Show more":"Show less";
@@ -109,15 +113,16 @@ function drawAch(){
 drawAch();
 $("achmore").addEventListener("click",()=>{achShown=achShown<ACHV.length?ACHV.length:10;drawAch()});
 function route(){
-  const h=location.hash.slice(1),VIEWS={events:"eventsview",staff:"staffview",ranksystem:"ranksview",memberlist:"membersview",join:"joinview"},v=VIEWS[h];
-  $("staffview").hidden=v!=="staffview";$("eventsview").hidden=v!=="eventsview";$("joinview").hidden=v!=="joinview";$("membersview").hidden=v!=="membersview";$("ranksview").hidden=v!=="ranksview";
+  const h=location.hash.slice(1),VIEWS={events:"eventsview",staff:"staffview",ranksystem:"ranksview",memberlist:"membersview",join:"joinview"},pl=h.startsWith("player/"),v=pl?"playerview":VIEWS[h];
+  $("playerview").hidden=!pl;$("staffview").hidden=v!=="staffview";$("eventsview").hidden=v!=="eventsview";$("joinview").hidden=v!=="joinview";$("membersview").hidden=v!=="membersview";$("ranksview").hidden=v!=="ranksview";
   $("homeview").hidden=!!v;$("herosec").hidden=!!v;
+  if(pl){showPlayer(decodeURIComponent(h.slice(7)));window.scrollTo(0,0);return}
   document.title=h==="events"?"Events \u2013 Divinity OSRS":h==="staff"?"Staff Team \u2013 Divinity OSRS":h==="ranksystem"?"Rank System \u2013 Divinity OSRS":h==="join"?"Join Divinity | Divinity OSRS":h==="memberlist"?"Members \u2013 Divinity OSRS":"Divinity OSRS \u2013 Leaderboard, Ranks & Events";
   if(v)window.scrollTo(0,0);
   else if(h){const el=document.getElementById(h);if(el)el.scrollIntoView()}
   else window.scrollTo(0,0);
 }
-addEventListener("hashchange",route);route();
+addEventListener("hashchange",route);
 $("joinbadges").innerHTML=document.querySelector("#herosec .badges").innerHTML+'<img src="images/ui/hardcore-group-ironman.png" alt="Hardcore Group Ironman" title="Hardcore Group Ironman">';
 /* keep helmet pixels whole on any screen scaling: each game pixel = a whole number of screen pixels */
 function fitHelms(){const d=window.devicePixelRatio||1,p=Math.max(1,Math.round(3*d));document.querySelectorAll("#joinbadges img").forEach(i=>{i.style.height=(p*13/d)+"px"})}
@@ -158,12 +163,12 @@ function drawTic(){
   arr.sort((a,b)=>(tk==="m"?a.v.localeCompare(b.v):a.v<b.v?-1:a.v>b.v?1:0)*dir||(tk==="a"?(b.r[3]||0)-(a.r[3]||0):0)||a.i-b.i);
   const head=(k,c,t)=>`<span class="${c} sk${tk===k?" on "+(td===1?"asc":"desc"):""}" data-k="${k}" tabindex="0">${t}</span>`;
   const date=d=>new Date(d+"T00:00:00Z").toLocaleDateString([],{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"});
-  $("tic").innerHTML=`<div class="trow thd" id="th"><span class="n"></span>${head("m","who","Member")}${head("a","tach","Achievements")}${head("h","d thr","EHP+EHB")}${head("j","d tjo","Joined")}${head("t","d tti","Time in clan")}</div>`+arr.slice(0,ticShown).map(({r},i)=>`<div class="trow"><span class="n">${i+1}</span><span class="who">${ico(r[1])}<a href="${prof(r[0])}" target="_blank" rel="noopener">${esc(r[0])}</a><span class="rk">${esc(lab(r[1]))}</span></span><span class="tach">${achHTML(r[0])}</span><span class="d thr">${r[3]==null?"\u2013":f0(r[3])}</span><span class="d tjo">${date(r[2])}</span><span class="d tti">${span(r[2])}</span></div>`).join("");
+  $("tic").innerHTML=`<div class="trow thd" id="th"><span class="n"></span>${head("m","who","Member")}${head("a","tach","Achievements")}${head("h","d thr","EHP+EHB")}${head("j","d tjo","Joined")}${head("t","d tti","Time in clan")}</div>`+arr.slice(0,ticShown).map(({r},i)=>`<div class="trow"><span class="n">${i+1}</span><span class="who">${ico(r[1])}<a ${plink(r[0])}>${esc(r[0])}</a><span class="rk">${esc(lab(r[1]))}</span></span><span class="tach">${achHTML(r[0])}</span><span class="d thr">${r[3]==null?"\u2013":f0(r[3])}</span><span class="d tjo">${date(r[2])}</span><span class="d tti">${span(r[2])}</span></div>`).join("");
   $("ticmore").hidden=ticShown>=JOINS.length;$("ticless").hidden=ticShown<=15;
 }
 drawTic();
 draw("");
-$("lead").innerHTML=LEAD.map(p=>`<div class="card lead"><h3>${ico(p[1])}<a href="${prof(p[0])}" target="_blank" rel="noopener">${esc(p[0])}</a><span class="lac">${achHTML(p[0])}</span></h3><p>${esc(lab(p[1]))} · ${tico(p[2])}${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}</p><dl><div>XP<dd>${f0(p[3])}</dd></div><div>EHP<dd>${f0(p[4])}</dd></div><div>EHB<dd>${f0(p[5])}</dd></div></dl></div>`).join("");
+$("lead").innerHTML=LEAD.map(p=>`<div class="card lead"><h3>${ico(p[1])}<a ${plink(p[0])}>${esc(p[0])}</a><span class="lac">${achHTML(p[0])}</span></h3><p>${esc(lab(p[1]))} · ${tico(p[2])}${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}</p><dl><div>XP<dd>${f0(p[3])}</dd></div><div>EHP<dd>${f0(p[4])}</dd></div><div>EHB<dd>${f0(p[5])}</dd></div></dl></div>`).join("");
 (function(){const names=new Set(JOINS.map(r=>r[0].toLowerCase()));const t=JOINS.length;
 const cnt=s=>{let c=0;s.forEach(k=>{if(names.has(k))c++});return c};
 const mx=cnt(MAXED);
@@ -182,7 +187,7 @@ function wikiIcon(n){return "https://oldschool.runescape.wiki/images/"+encodeURI
 const RK=Object.fromEntries(JOIN.map(r=>[r[0].toLowerCase(),r[1]]));
 function clDay(d){const n=new Date(),p=x=>String(x).padStart(2,"0"),k=o=>{const t=new Date(n.getFullYear(),n.getMonth(),n.getDate()-o);return t.getFullYear()+"-"+p(t.getMonth()+1)+"-"+p(t.getDate())};return d===k(0)?"Today":d===k(1)?"Yesterday":new Date(d+"T00:00:00Z").toLocaleDateString([],{month:"short",day:"numeric",timeZone:"UTC"})}
 function drawClog(){
-  $("clog").innerHTML=CLOG.slice(0,clShown).map(r=>`<div class="cl"><span class="ci">${CICON[r[2]]?`<img src="${CICON[r[2]]}" alt="">`:""}</span><div class="cb"><div class="t">${esc(r[2])}</div><div class="m"><span class="pn">${ico(RK[r[0].toLowerCase()])}<a href="${prof(r[0])}" target="_blank" rel="noopener">${esc(r[0])}</a></span><span>${clDay(r[1])}</span></div></div></div>`).join("");
+  $("clog").innerHTML=CLOG.slice(0,clShown).map(r=>`<div class="cl"><span class="ci">${CICON[r[2]]?`<img src="${CICON[r[2]]}" alt="">`:""}</span><div class="cb"><div class="t">${esc(r[2])}</div><div class="m"><span class="pn">${ico(RK[r[0].toLowerCase()])}<a ${plink(r[0])}>${esc(r[0])}</a></span><span>${clDay(r[1])}</span></div></div></div>`).join("");
   $("clogmore").style.display=CLOG.length>10?"":"none";
   $("clogmore").textContent=clShown<CLOG.length?"Show more":"Show less";
 }
@@ -300,3 +305,4 @@ ${boardBlock}${foot}`;
   $("upimg").addEventListener("click",()=>{$("pevlbimg").src="images/events/upcoming.jpg";$("pevlb").hidden=false});
   draw();
 })();
+route();

@@ -1,0 +1,96 @@
+/* PLAYER PAGES: #player/Name. Stats come from data/players/<name>.json, written by tools/refresh.py. */
+const SKILL_GRID = ["Attack","Hitpoints","Mining","Strength","Agility","Smithing","Defence","Herblore","Fishing",
+  "Ranged","Thieving","Cooking","Prayer","Crafting","Firemaking","Magic","Fletching","Woodcutting",
+  "Runecraft","Slayer","Farming","Construction","Hunter","Sailing"];
+const RAIDS = [["Chambers of Xeric","Chambers of Xeric"],["Chambers of Xeric: Challenge Mode","Challenge Mode"],
+  ["Theatre of Blood","Theatre of Blood"],["Theatre of Blood: Hard Mode","Hard Mode"],
+  ["Tombs of Amascut","Tombs of Amascut"],["Tombs of Amascut: Expert Mode","Expert Mode"],
+  ["The Fractured Archive","The Fractured Archive"]];
+const OTHER = ["Rifts closed","Colosseum Glory"];
+const HIDDEN = /^(Grid Points|League Points|Deadman Points|Bounty Hunter|LMS|PvP Arena|Soul Wars Zeal|Collections Logged)/;
+const ICON_NAMES = {"Tombs of Amascut: Expert Mode":"tombs-of-amascut-expert","Runecraft":"runecrafting"};
+const statIcon = n => `images/metrics/${ICON_NAMES[n] || n.toLowerCase().replace(/'/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.png`;
+const statImg = n => `<img src="${statIcon(n)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+const shortXP = v => v >= 1e9 ? (v/1e9).toFixed(2)+"B" : v >= 1e6 ? (v/1e6).toFixed(1)+"M" : v >= 1e3 ? Math.round(v/1e3)+"K" : String(v);
+
+function loadPlayer(name){
+  const key = name.toLowerCase();
+  if (window.PLAYER_SAMPLES) return Promise.resolve(window.PLAYER_SAMPLES[key]);
+  return fetch("data/players/" + key.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") + ".json")
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+}
+
+/* past events a player took part in: [event, result] */
+function playerEvents(key){
+  const same = x => String(x).toLowerCase() === key, out = [];
+  PEVENTS.forEach(e => {
+    let what = "";
+    const row = (e.players || []).find(p => same(p[0]));
+    if (row) what = row[1] + (row[2] ? " · +" + row[2].toFixed(1) + " EHB" : "");
+    if (!what && e.roster) for (const t in e.roster) if (e.roster[t].some(same) || same((e.captains || {})[t])) what = t;
+    if (!what && e.captains) for (const t in e.captains) if ([].concat(e.captains[t]).some(same)) what = t;
+    if (!what && e.rows){ const i = e.rows.findIndex(p => same(p[0])); if (i >= 0) what = "#" + (i+1) + " · " + f0(e.rows[i][1]) + " " + (e.unit || ""); }
+    const captain = Object.values(e.captains || {}).some(c => [].concat(c).some(same));
+    if (what) out.push([e, what + (captain ? " · Captain" : "")]);
+  });
+  return out.sort((a,b) => a[0].start < b[0].start ? 1 : -1);
+}
+
+function playerRewards(key){
+  const out = [];
+  const add = (img, name, sub) => out.push(`<li><img src="${img}" alt=""><span><b>${name}</b><small>${sub}</small></span></li>`);
+  if (INFERNAL.has(key)) add(INFIMG, "Infernal cape", "The Inferno");
+  if (SOLSET.has(key)) add(QUIVIMG, "Dizana's quiver", "Fortis Colosseum");
+  if (COX[key]) add(COXIMG[COX[key][0]], "Xeric's " + COX[key][0], f0(COX[key][1]) + " CoX Challenge Modes");
+  if (TOA[key]) add(TOAIMG[TOA[key][0]], "Icthlarin's shroud, tier " + TOA[key][0], f0(TOA[key][1]) + " ToA completions");
+  if (TOB[key]) add(TOBIMG[TOB[key][0]], "Sinhaza shroud, tier " + TOB[key][0], f0(TOB[key][1]) + " ToB completions");
+  if (TFA[key]) add(`images/achievements/tfa-${TFA[key][0]}.png`, "Living record, tier " + TFA[key][0], f0(TFA[key][1]) + " TFA completions");
+  if (MAXED.has(key)) add(MAXIMG, "Max cape", "2376 total level");
+  return out;
+}
+
+function showPlayer(asked){
+  const key = asked.toLowerCase(), member = MEMBER[key], name = member ? member[0] : asked, box = $("player");
+  document.title = name + " – Divinity OSRS";
+  const back = `<a class="back" href="#memberlist">&larr; All members</a>`;
+  if (!member){ box.innerHTML = back + `<h1 class="pt">${esc(name)}</h1><p class="sub">This player isn't in the clan right now.</p><a class="pill" href="${prof(name)}" target="_blank" rel="noopener">Look them up on Wise Old Man</a>`; return; }
+  box.innerHTML = back + `<h1 class="pt">${esc(name)}</h1><p class="sub">Loading stats…</p>`;
+  loadPlayer(name).then(d => {
+    if (decodeURIComponent(location.hash.slice(8)).toLowerCase() !== key) return;
+    const joined = (JOINS.find(j => j[0] === name) || member)[2];
+    const links = `<div class="plinks"><a class="pill" href="${prof(name)}" target="_blank" rel="noopener">Wise Old Man</a><a class="pill" href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(name)}" target="_blank" rel="noopener">TempleOSRS</a></div>`;
+    const rank = `<span class="badge">${ico(member[1])}${esc(lab(member[1]))}</span>`;
+    const since = new Date(joined + "T00:00:00Z").toLocaleDateString([], {year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
+    const head = `<div class="card phead"><div><h1 class="pt">${esc(name)}</h1><div class="pmeta">${rank}${d ? `<span>${tico(d.type)}${esc(TYPE[d.type] || d.type)}</span>` : ""}<span>Joined ${since}</span><span>${span(joined)} in clan</span></div></div>${links}</div>`;
+    if (!d){ box.innerHTML = back + head + `<div class="card"><p class="sub" style="margin:0">Detailed stats for this member haven't been collected yet. They'll appear after the next update.</p></div>`; return; }
+    const sc = d.scores, has = n => sc[n] ? sc[n][0] : 0, clogs = has("Collections Logged");
+    const tile = (label, value, place) => `<div class="card pstat"><span>${label}</span><b>${value}</b><small>${place}</small></div>`;
+    const inClan = k => `#${d.place[k]} in the clan`;
+    const tiles = `<div class="ptiles">${tile("Total level", f0(d.skills.Overall[0]), "of 2,376")}${tile("Total XP", shortXP(d.exp), inClan("exp"))}${tile("EHP", f0(d.ehp), inClan("ehp"))}${tile("EHB", f0(d.ehb), inClan("ehb"))}${tile("Collection log", clogs ? f0(clogs) : "–", clogs ? "items logged" : "not on the hiscores")}</div>`;
+    const skills = SKILL_GRID.map(n => { const s = d.skills[n] || [1,0]; return `<div class="psk${s[0] >= 99 ? " max" : ""}" title="${n}: ${f0(Math.max(0,s[1]))} XP">${statImg(n)}<b>${s[0]}</b><small>${shortXP(Math.max(0,s[1]))}</small></div>`; }).join("");
+    const kc = (n, label) => `<div class="pkc">${statImg(n)}<span>${esc(label || n)}</span><b>${has(n) ? f0(has(n)) : "–"}</b></div>`;
+    const raidNames = RAIDS.map(r => r[0]);
+    const bosses = Object.keys(sc).filter(n => !raidNames.includes(n) && !OTHER.includes(n) && !HIDDEN.test(n) && !/^Clue Scrolls/.test(n)).sort((a,b) => sc[b][0] - sc[a][0]);
+    const clues = Object.keys(sc).filter(n => /^Clue Scrolls/.test(n));
+    const rewards = playerRewards(key);
+    const drops = CLOG.filter(c => c[0].toLowerCase() === key), ach = ACHV.filter(a => a[0].toLowerCase() === key), evs = playerEvents(key);
+    const list = (rows, none) => rows.length ? `<ul class="plist">${rows.join("")}</ul>` : `<p class="sub pnone">${none}</p>`;
+    const recent = drops.map(c => [c[1], `<li>${CICON[c[2]] ? `<img src="${CICON[c[2]]}" alt="">` : "<i></i>"}<span><b>${esc(c[2])}</b><small>Collection log · ${clDay(c[1])}</small></span></li>`])
+      .concat(ach.map(a => [a[6], `<li>${AICON[a[10]] ? `<img src="${AICON[a[10]]}" alt="">` : "<i></i>"}<span><b>${esc(a[3])}</b><small>Achievement · ${ago(a[6])}</small></span></li>`]))
+      .sort((a,b) => a[0] < b[0] ? 1 : -1).map(x => x[1]);
+    box.innerHTML = back + head + tiles + `<div class="pcols">
+      <div class="pcol">
+        <div class="card"><h3>Skills</h3><div class="pskills">${skills}</div></div>
+        <div class="card"><h3>Recent activity</h3>${list(recent.slice(0,8), "Nothing in the clan's latest updates.")}</div>
+        <div class="card"><h3>Clan events</h3>${list(evs.map(([e,w]) => `<li><span><b>${esc(e.name)}</b><small>${esc(w)}</small></span><em>${new Date(e.start + "T00:00:00Z").toLocaleDateString([], {year:"numeric",month:"short",timeZone:"UTC"})}</em></li>`), "No recorded events yet.")}</div>
+      </div>
+      <div class="pcol">
+        <div class="card"><h3>Achievements</h3>${rewards.length ? `<ul class="prew">${rewards.join("")}</ul>` : `<p class="sub pnone">No capes or raid rewards yet.</p>`}</div>
+        <div class="card"><h3>Raids</h3><div class="pkcs">${RAIDS.map(r => kc(r[0], r[1])).join("")}</div></div>
+        <div class="card"><h3>Bosses</h3><div class="pkcs" id="pboss">${bosses.map((n,i) => kc(n).replace('class="pkc"', i > 17 ? 'class="pkc more"' : 'class="pkc"')).join("") || `<p class="sub pnone">No boss kills on the hiscores.</p>`}</div>${bosses.length > 18 ? `<button class="pill" type="button" id="pbmore">Show all ${bosses.length} bosses</button>` : ""}</div>
+        <div class="card"><h3>Clue scrolls and more</h3><div class="pkcs">${clues.map(n => kc(n, n.replace(/^Clue Scrolls \((.*)\)$/, (m,t) => t === "all" ? "All clues" : t[0].toUpperCase() + t.slice(1)))).join("")}${OTHER.filter(has).map(n => kc(n)).join("")}</div></div>
+      </div></div>`;
+    const more = $("pbmore");
+    if (more) more.addEventListener("click", () => { const open = $("pboss").classList.toggle("all"); more.textContent = open ? "Show fewer" : `Show all ${bosses.length} bosses`; });
+  });
+}
