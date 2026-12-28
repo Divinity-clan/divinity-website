@@ -2,7 +2,7 @@
 import json, re, time, urllib.parse
 import refresh as r
 
-NAMES = ["iRomanz", "Kody", "Brazeheart", "Bringvasline", "36graahk2682"]
+NAMES = ["iRomanz", "Kody", "Brazeheart", "Bringvasline", "36graahk2682", "Nekomimi"]
 group = r.fetch_json(f"https://api.wiseoldman.net/v2/groups/{r.WOM_GROUP}")
 members = {m["player"]["displayName"]: m["player"] for m in group["memberships"]}
 order = {k: sorted(members, key=lambda n: -members[n][k]) for k in ("ehp", "ehb", "exp")}
