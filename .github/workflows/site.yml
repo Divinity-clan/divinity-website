@@ -53,7 +53,11 @@ jobs:
         with:
           ref: main
       - name: Collect the site files
-        run: mkdir _site && cp -r index.html css js data events images _site/
+        run: |
+          mkdir _site && cp -r index.html css js data events images _site/
+          # A new version number on each publish, so browsers never mix old and new files
+          sed -i -E "s#(css/style\.css|data/stats\.js|events/events\.js|js/app\.js)\"#\1?v=$(git rev-parse --short HEAD)\"#" _site/index.html
+          test "$(grep -c '?v=' _site/index.html)" = 4
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
       - id: deployment
