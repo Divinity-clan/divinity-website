@@ -37,14 +37,11 @@ kbd{border:1px solid var(--line);border-radius:5px;padding:0 7px;color:var(--mut
 .pill.primary{background:linear-gradient(135deg,#8b5cf6,var(--royal));color:#fff;border-color:#8b5cf6;font-weight:600;box-shadow:0 0 18px rgba(109,40,217,.45)}
 nav{border-block:1px solid var(--line);background:rgba(14,11,25,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:sticky;top:0;z-index:10}
 nav .wrap{display:flex;gap:6px;overflow-x:auto}
-nav .navin{display:grid;grid-template-columns:auto 1fr auto;align-items:center;padding:0 20px;min-height:58px}
-nav .logo{display:flex;align-items:center;padding:4px 0}
-nav .logo img{height:46px;width:auto;filter:drop-shadow(0 0 10px rgba(139,92,246,.6))}
-nav .navsp{width:63px}
+nav .navin{display:grid;align-items:center;padding:0 20px;min-height:58px}
 nav .navlinks{display:flex;justify-content:center;gap:clamp(8px,3vw,44px);overflow-x:auto;scrollbar-width:none}
 nav .navlinks::-webkit-scrollbar{display:none}
 nav .navlinks a{padding:18px 12px;letter-spacing:.4px;font-size:15px;font-weight:500}
-@media (max-width:760px){nav .navsp{display:none}nav .navin{padding:0 12px;gap:8px}nav .navlinks{justify-content:flex-start}nav .logo img{height:38px}}
+@media (max-width:760px){nav .navin{padding:0 12px;gap:8px}nav .navlinks{justify-content:flex-start}}
 nav a{padding:14px;white-space:nowrap;color:var(--mut);font-size:15px}
 nav a:hover{color:var(--ac)}
 nav .navlinks a.joinbtn{align-self:center;padding:8px 18px;margin-left:4px;border-radius:999px;background:linear-gradient(135deg,#8b5cf6,var(--royal));color:#fff;border:1px solid #8b5cf6;font-weight:600;box-shadow:0 0 18px rgba(109,40,217,.45)}
@@ -400,12 +397,11 @@ th.sk.on.desc::after{content:" \25BC";font-size:9px}
 #pev{scroll-margin-top:110px}
 @media (max-width:760px){
 nav .navin{display:block;position:relative;padding:0}
-nav .logo{padding:6px 14px 2px;width:max-content}
-nav .navlinks{justify-content:space-between;gap:0;padding:0 8px}
-nav .navlinks a{padding:11px 7px 12px;font-size:14px;letter-spacing:0}
-nav .navlinks a.joinbtn{position:absolute;top:7px;right:14px;margin:0;padding:8px 16px}
+nav .navlinks{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:4px 8px 8px}
+nav .navlinks a{padding:10px 4px;font-size:14px;letter-spacing:0;text-align:center}
+nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 }
-@media (max-width:350px){nav .navlinks{padding:0 4px}nav .navlinks a{padding-inline:5px;font-size:13px}}
+@media (max-width:350px){nav .navlinks a{font-size:13px}nav .navlinks a.joinbtn{padding-inline:10px}}
 @media (max-width:620px){
 .search kbd{display:none}
 .wrap{padding:0 14px}
