@@ -7,6 +7,11 @@ on:
     - cron: "17 1-23/3 * * *"   # Wise Old Man and TempleOSRS, every 3 hours
     - cron: "47 2,8,14,20 * * *" # the same plus OSRS hiscores, every 6 hours
   workflow_dispatch:
+    inputs:
+      hiscores:
+        description: Also read the OSRS hiscores (takes about 10 minutes)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -23,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Refresh stats
-        run: python3 tools/refresh.py ${{ github.event.schedule != '17 1-23/3 * * *' && '--hiscores' || '' }}
+        run: python3 tools/refresh.py ${{ (inputs.hiscores || github.event.schedule == '47 2,8,14,20 * * *') && '--hiscores' || '' }}
       - name: Save changes
         run: |
           git add data images

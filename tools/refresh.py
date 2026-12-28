@@ -105,7 +105,7 @@ def refresh_members(data):
     data["STATS"] = {"members": len(members), "ehb": round(sum(m["ehb"] for m in members)),
                      "ehp": round(sum(m["ehp"] for m in members)), "topEhp": round(top["ehp"]),
                      "topEhpName": top["displayName"]}
-    data["JOIN"] = [[m["displayName"], m["role"], m["joined"]]
+    data["JOIN"] = [[m["displayName"], m["role"], m["joined"], round(m["ehp"] + m["ehb"])]
                     for m in sorted(members, key=lambda m: (m["joined"], m["displayName"].lower()))]
     data["COUNTS"] = {role: sum(m["role"] == role for m in members) for role in data["COUNTS"]}
     return members
