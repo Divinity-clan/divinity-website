@@ -65,6 +65,14 @@ requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll(".crow .b").f
     while(pts.length<n)pts.push(mk(true));pts.length=n}
   function mk(init){return{x:Math.random()*W,y:init?Math.random()*H:H+10,r:Math.random()*1.8+.6,vy:Math.random()*.35+.12,vx:(Math.random()-.5)*.2,a:Math.random()*.5+.25,p:Math.random()*6.28}}
   addEventListener("resize",size);size();
+  /* each glowing dot is drawn once and then reused, which is much faster than a live shadow */
+  const HALF=12,dots={};
+  function dot(r){
+    const k=Math.round(r*5);if(dots[k])return dots[k];
+    const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=HALF*4;x.scale(2,2);
+    x.beginPath();x.arc(HALF,HALF,k/5,0,6.28);x.fillStyle="rgb(196,170,255)";x.shadowColor="#a77bff";x.shadowBlur=8;x.fill();
+    return dots[k]=c;
+  }
   let mx=-999,my=-999;
   addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY});
   function tick(){
@@ -75,12 +83,11 @@ requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll(".crow .b").f
       if(d<14000){const f=(14000-d)/14000*1.2;p.x+=dx/Math.sqrt(d+1)*f;p.y+=dy/Math.sqrt(d+1)*f}
       if(p.y<-10||p.x<-10||p.x>W+10)Object.assign(p,mk(false),{x:Math.random()*W});
       const tw=.6+.4*Math.sin(p.p*2);
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);
-      ctx.fillStyle=`rgba(196,170,255,${p.a*tw})`;ctx.shadowColor="#a77bff";ctx.shadowBlur=8;ctx.fill();
+      ctx.globalAlpha=p.a*tw;ctx.drawImage(dot(p.r),p.x-HALF,p.y-HALF,HALF*2,HALF*2);
     }
     for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
       const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;
-      if(d<9000){ctx.shadowBlur=0;ctx.strokeStyle=`rgba(139,92,246,${(1-d/9000)*.18})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+      if(d<9000){ctx.globalAlpha=1;ctx.strokeStyle=`rgba(139,92,246,${(1-d/9000)*.18})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
     }
     requestAnimationFrame(tick)
   }
