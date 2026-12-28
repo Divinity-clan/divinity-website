@@ -11,15 +11,13 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: site
-  cancel-in-progress: false
-
 jobs:
   refresh:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    concurrency:
+      group: refresh
     permissions:
       contents: write
     steps:
@@ -41,6 +39,8 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: publish
     permissions:
       contents: read
       pages: write
