@@ -515,10 +515,12 @@ nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 .pnone{margin:0;font-size:14px}#player .pnone{font-size:14px;margin:0}
 @media (max-width:900px){.pcols{grid-template-columns:minmax(0,1fr)}.ptiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:620px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ptiles .pstat:first-child{grid-column:1/-1}.pkcs,.prew{grid-template-columns:minmax(0,1fr)}.psk{grid-template-columns:22px 1fr;gap:5px;padding:7px}.psk img{width:20px;height:20px}.psk small{display:none}}
-/* ---- admins ---- */
-.badge.adm,.trow .rk.adm,.sugg small.adm,.lead p .adm,.pmeta .badge.adm{color:#ffd877;font-weight:700;border:1px solid rgba(255,205,96,.6);background:linear-gradient(135deg,rgba(255,205,96,.22),rgba(255,160,40,.08));box-shadow:0 0 12px rgba(255,190,70,.22)}
-.trow .rk.adm,.sugg small.adm,.lead p .adm{padding:1px 8px;border-radius:6px;font-size:12px;letter-spacing:.3px}
-.lead p .adm{display:inline-block}
-.admrow{background:linear-gradient(90deg,rgba(255,205,96,.1),transparent 60%);box-shadow:inset 3px 0 0 #ffcd60;padding-left:9px;margin-left:-9px}
-.admrow .who a{color:#ffe3a0}
-.admcard{border-color:rgba(255,205,96,.5);background:radial-gradient(ellipse 90% 70% at 0 0,rgba(255,190,70,.13),transparent 70%),var(--card);box-shadow:0 0 22px rgba(255,190,70,.1)}
+/* ---- staff colors: --rc is the Discord role color (red green blue), --rw its background tint ---- */
+.adm{--rc:118 228 108;--rw:118 228 108}
+.mod{--rc:167 172 221;--rw:112 122 240}
+.badge.staffc,.trow .rk.staffc,.sugg small.staffc,.lead p .staffc,.pmeta .badge.staffc{color:rgb(var(--rc));font-weight:700;border:1px solid rgb(var(--rc)/.6);background:linear-gradient(135deg,rgb(var(--rw)/.22),rgb(var(--rw)/.07));box-shadow:0 0 12px rgb(var(--rw)/.22)}
+.trow .rk.staffc,.sugg small.staffc,.lead p .staffc{padding:1px 8px;border-radius:6px;font-size:12px;letter-spacing:.3px}
+.lead p .staffc{display:inline-block}
+.staffrow{background:linear-gradient(90deg,rgb(var(--rw)/.16),transparent 60%);box-shadow:inset 3px 0 0 rgb(var(--rc));padding-left:9px;margin-left:-9px}
+.staffrow .who a{color:rgb(var(--rc));font-weight:600}
+.staffcard{border-color:rgb(var(--rc)/.5);background:radial-gradient(ellipse 90% 70% at 0 0,rgb(var(--rw)/.18),transparent 70%),var(--card);box-shadow:0 0 22px rgb(var(--rw)/.1)}

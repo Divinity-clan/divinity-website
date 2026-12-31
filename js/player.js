@@ -67,7 +67,7 @@ function showPlayer(asked){
     if (decodeURIComponent(location.hash.slice(8)).toLowerCase() !== key) return;
     const joined = (JOINS.find(j => j[0] === name) || member)[2];
     const links = `<div class="plinks"><a class="pill" href="${prof(name)}" target="_blank" rel="noopener">Wise Old Man</a><a class="pill" href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(name)}" target="_blank" rel="noopener">TempleOSRS</a></div>`;
-    const rank = `<span class="badge${adm(member[1])}">${ico(member[1])}${esc(lab(member[1]))}</span>`;
+    const rank = `<span class="badge${staffLook(member[1])}">${ico(member[1])}${esc(lab(member[1]))}</span>`;
     const since = new Date(joined + "T00:00:00Z").toLocaleDateString([], {year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
     const head = `<div class="card phead"><div><div class="pname"><h1 class="pt">${esc(name)}</h1></div><div class="pmeta">${rank}<span>${tico(member[4])}${esc(TYPE[member[4]] || member[4])}</span><span>Joined ${since}</span><span>${span(joined)} in clan</span></div></div>${links}</div>`;
     if (!d){ box.innerHTML = back + head + `<div class="card"><p class="sub" style="margin:0">This member's stats aren't available yet. They appear once the player shows up on the OSRS hiscores.</p></div>`; return; }
