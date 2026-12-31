@@ -13,25 +13,71 @@ const prof=n=>"https://wiseoldman.net/players/"+encodeURIComponent(n);
 const MEMBER={};JOIN.forEach(m=>MEMBER[m[0].toLowerCase()]=m);
 const hasPage=n=>!!MEMBER[n.toLowerCase()];
 const plink=n=>hasPage(n)?`href="#player/${encodeURIComponent(MEMBER[n.toLowerCase()][0])}"`:`href="${prof(n)}" target="_blank" rel="noopener"`;
+/* leaderboard rows for every member, highest EHB first: [name, rank, type, XP, EHP, EHB] */
+const PEXACT={};P.forEach(p=>PEXACT[p[0]]=p);
+const BOARD=JOIN.map(m=>PEXACT[m[0]]||[m[0],m[1],m[4],m[5],m[6],m[7]]).sort((a,b)=>b[5]-a[5]);
 let shown=15,sk=7,sd=-1;
 function draw(f){
   f=(f||"").toLowerCase();
   const ORD=["owner","deputy owner","soul","maxed","wrath","major","captain","lieutenant","beast","kandarin","misthalinian","gamer","quester","achiever","raider","explorer","completionist","adventurer","elite"];
   const val=r=>sk===1?r.p[0].toLowerCase():sk===2?(ORD.indexOf(r.p[1])<0?99:ORD.indexOf(r.p[1])):sk===0?r.i:sk===6?achN(r.p[0]):sk===7?r.p[4]+r.p[5]:r.p[sk];
-  let rows=P.map((p,i)=>({p,i:i+1})).sort((a,b)=>{const x=val(a),y=val(b);return (x<y?-1:x>y?1:a.i-b.i)*sd});
+  let rows=BOARD.map((p,i)=>({p,i:i+1})).sort((a,b)=>{const x=val(a),y=val(b);return (x<y?-1:x>y?1:a.i-b.i)*sd});
   rows.forEach((r,n)=>r.pos=sk>=3?n+1:r.i);
   rows=rows.filter((r,n)=>f?r.p[0].toLowerCase().includes(f):n<shown);
   document.querySelectorAll("#bh .sk").forEach(t=>{const on=+t.dataset.k===sk;t.classList.toggle("on",on);t.classList.toggle("asc",on&&sd===1);t.classList.toggle("desc",on&&sd===-1)});
   $("more").style.display=f?"none":"";
   $("more").textContent=shown<50?"Show more (top 50)":"Show less (top 15)";
-  $("board").innerHTML=rows.length?rows.map(({p,pos})=>`<tr><td class="n">${pos}</td><td><span class="tyi" title="${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}">${tico(p[2])}</span><a ${plink(p[0])}>${esc(p[0])}</a></td><td><span class="badge">${ico(p[1])}${esc(lab(p[1]))}</span></td><td class="r">${f0(p[3])}</td><td class="r">${f0(p[4])}</td><td class="r">${f0(p[5])}</td><td class="r">${f0(p[4]+p[5])}</td><td class="ach-c"><span class="achw">${achHTML(p[0])}</span></td></tr>`).join(""):`<tr><td colspan="8">Not in the top 50. Press Enter to open their Wise Old Man profile.</td></tr>`;
+  $("board").innerHTML=rows.length?rows.map(({p,pos})=>`<tr><td class="n">${pos}</td><td><span class="tyi" title="${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}">${tico(p[2])}</span><a ${plink(p[0])}>${esc(p[0])}</a></td><td><span class="badge">${ico(p[1])}${esc(lab(p[1]))}</span></td><td class="r">${f0(p[3])}</td><td class="r">${f0(p[4])}</td><td class="r">${f0(p[5])}</td><td class="r">${f0(p[4]+p[5])}</td><td class="ach-c"><span class="achw">${achHTML(p[0])}</span></td></tr>`).join(""):`<tr><td colspan="8">No member by that name. Press Enter to look them up on Wise Old Man.</td></tr>`;
 }
 function sortBy(t){const k=+t.dataset.k;if(sk===k)sd=-sd;else{sk=k;sd=(k>=3)?-1:1}shown=20;draw($("q").value)}
 $("bh").addEventListener("click",e=>{const t=e.target.closest(".sk");if(t)sortBy(t)});
 $("bh").addEventListener("keydown",e=>{const t=e.target.closest(".sk");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sortBy(t)}});
 $("more").addEventListener("click",()=>{shown=shown<50?50:15;draw("")});
 $("q").addEventListener("input",e=>draw(e.target.value));
-$("q").addEventListener("keydown",e=>{const n=e.target.value.trim();if(e.key!=="Enter"||!n)return;if(hasPage(n))location.hash="player/"+encodeURIComponent(n);else window.open(prof(n),"_blank","noopener")});
+/* search boxes: suggest any member while typing. Enter opens the picked name, the exact name or the first suggestion;
+   if nobody matches it opens Wise Old Man. */
+function suggest(input){
+  const list=document.createElement("ul");let names=[],at=-1;
+  list.id=input.id+"list";list.className="sugg";list.hidden=true;
+  list.setAttribute("role","listbox");list.setAttribute("aria-label","Members");
+  input.after(list);
+  for(const [k,v] of [["role","combobox"],["aria-autocomplete","list"],["aria-controls",list.id],["aria-expanded","false"]])input.setAttribute(k,v);
+  const pick=n=>{at=n;[...list.children].forEach((li,i)=>li.setAttribute("aria-selected",i===at));
+    if(at<0)input.removeAttribute("aria-activedescendant");else input.setAttribute("aria-activedescendant",list.id+at)};
+  const close=()=>{list.hidden=true;input.setAttribute("aria-expanded","false");pick(-1)};
+  const open=n=>{close();input.blur();location.hash="player/"+encodeURIComponent(n)};
+  const fill=()=>{
+    const f=input.value.trim().toLowerCase(),place=n=>{const i=n.toLowerCase().indexOf(f);return i<0?9:i===0?0:/[^a-z0-9]/i.test(n[i-1])?1:2};
+    names=f?JOIN.map(m=>m[0]).filter(n=>place(n)<9).sort((a,b)=>place(a)-place(b)||a.localeCompare(b)).slice(0,8):[];
+    list.innerHTML=names.map((n,i)=>{const k=n.toLowerCase().indexOf(f),r=MEMBER[n.toLowerCase()][1];
+      return `<li role="option" id="${list.id+i}"><span>${ico(r)}</span><b>${esc(n.slice(0,k))}<mark>${esc(n.slice(k,k+f.length))}</mark>${esc(n.slice(k+f.length))}</b><small>${esc(lab(r))}</small></li>`}).join("");
+    const opening=list.hidden&&names.length;
+    pick(-1);list.hidden=!names.length;input.setAttribute("aria-expanded",!!names.length);
+    /* bring the box up if the list would open below the screen (or behind a phone keyboard) */
+    if(opening&&list.getBoundingClientRect().bottom>(window.visualViewport?visualViewport.height:innerHeight))input.parentElement.scrollIntoView({block:"start"});
+  };
+  input.addEventListener("input",fill);
+  input.addEventListener("focus",fill);
+  input.addEventListener("blur",close);
+  document.addEventListener("pointerdown",e=>{if(!input.parentElement.contains(e.target))close()});
+  list.addEventListener("pointerdown",e=>e.preventDefault());
+  list.addEventListener("mousedown",e=>e.preventDefault());
+  list.addEventListener("click",e=>{e.preventDefault();const li=e.target.closest("li");if(li)open(names[[...list.children].indexOf(li)])});
+  input.addEventListener("keydown",e=>{
+    const n=input.value.trim();
+    if((e.key==="ArrowDown"||e.key==="ArrowUp")&&names.length){
+      e.preventDefault();
+      if(list.hidden)fill();
+      const step=e.key==="ArrowDown"?1:-1;
+      pick(at<0?(step>0?0:names.length-1):(at+step+names.length)%names.length);
+    }else if(e.key==="Escape"&&!list.hidden){e.preventDefault();close()}
+    else if(e.key==="Enter"&&n){
+      const to=names[at]||(hasPage(n)?MEMBER[n.toLowerCase()][0]:names[0]);
+      if(to)open(to);else window.open(prof(n),"_blank","noopener");
+    }
+  });
+}
+suggest($("q"));suggest($("mq"));
 document.addEventListener("keydown",e=>{
   if(e.key!=="/"||e.target.closest("input"))return;
   const box=[$("q"),$("mq")].find(x=>x.offsetParent);
@@ -194,14 +240,6 @@ function tsort(t){const k=t.dataset.k;if(tk===k)td=-td;else{tk=k;td=k==="a"||k==
 $("tic").addEventListener("click",e=>{const t=e.target.closest("#th .sk");if(t)tsort(t)});
 $("tic").addEventListener("keydown",e=>{const t=e.target.closest("#th .sk");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tsort(t)}});
 $("mq").addEventListener("input",drawTic);
-/* Enter opens the exact name, or else the first member in the list */
-$("mq").addEventListener("keydown",e=>{
-  const n=e.target.value.trim();if(e.key!=="Enter"||!n)return;
-  const first=$("tic").querySelector(".who a");
-  if(hasPage(n))location.hash="player/"+encodeURIComponent(n);
-  else if(first)first.click();
-  else window.open(prof(n),"_blank","noopener");
-});
 $("ticmore").addEventListener("click",()=>{ticShown=Math.min(JOINS.length,ticShown+25);drawTic()});
 $("ticless").addEventListener("click",()=>{ticShown=15;drawTic();window.scrollTo(0,0)});
 (function(){const n=v=>Math.round(v).toLocaleString("en-US");
