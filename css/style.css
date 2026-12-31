@@ -444,7 +444,7 @@ nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 #board td:nth-child(1){grid-area:1/1}
 #board td:nth-child(2):not(:only-child){grid-area:1/2/2/4;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:15px}
 #board td:nth-child(7){grid-area:1/4;font-weight:700;font-size:15px;color:var(--ac2)}
-#board td:nth-child(3){grid-area:2/2/3/3}
+#board td:nth-child(3){grid-area:2/2/3/3}#board .badge{white-space:normal;line-height:1.35;padding-block:2px}
 #board td:nth-child(8){grid-area:2/3/3/5;text-align:right}
 #board td:nth-child(4){grid-area:3/2;text-align:left}
 #board td:nth-child(5){grid-area:3/3}
@@ -515,3 +515,10 @@ nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 .pnone{margin:0;font-size:14px}#player .pnone{font-size:14px;margin:0}
 @media (max-width:900px){.pcols{grid-template-columns:minmax(0,1fr)}.ptiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:620px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ptiles .pstat:first-child{grid-column:1/-1}.pkcs,.prew{grid-template-columns:minmax(0,1fr)}.psk{grid-template-columns:22px 1fr;gap:5px;padding:7px}.psk img{width:20px;height:20px}.psk small{display:none}}
+/* ---- admins ---- */
+.badge.adm,.trow .rk.adm,.sugg small.adm,.lead p .adm,.pmeta .badge.adm{color:#ffd877;font-weight:700;border:1px solid rgba(255,205,96,.6);background:linear-gradient(135deg,rgba(255,205,96,.22),rgba(255,160,40,.08));box-shadow:0 0 12px rgba(255,190,70,.22)}
+.trow .rk.adm,.sugg small.adm,.lead p .adm{padding:1px 8px;border-radius:6px;font-size:12px;letter-spacing:.3px}
+.lead p .adm{display:inline-block}
+.admrow{background:linear-gradient(90deg,rgba(255,205,96,.1),transparent 60%);box-shadow:inset 3px 0 0 #ffcd60;padding-left:9px;margin-left:-9px}
+.admrow .who a{color:#ffe3a0}
+.admcard{border-color:rgba(255,205,96,.5);background:radial-gradient(ellipse 90% 70% at 0 0,rgba(255,190,70,.13),transparent 70%),var(--card);box-shadow:0 0 22px rgba(255,190,70,.1)}

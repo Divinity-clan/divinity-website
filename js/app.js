@@ -2,7 +2,9 @@ const {STATS,P,LEAD,ACH,CLOG,JOIN,RANKX,CLGS,COX,TOA,TOB,TFA,CICON,AICON,EHBRATE
 const RANKS=["owner","deputy owner","soul","maxed","gamer","quester","achiever","raider","explorer","completionist","adventurer","elite","wrath","beast","kandarin","misthalinian","major","captain","lieutenant"];
 const $=id=>document.getElementById(id);
 const ICONS={"owner":"images/ranks/owner.png","deputy owner":"images/ranks/deputy-owner.png","maxed":"images/ranks/maxed.png","gamer":"images/ranks/gamer.png","quester":"images/ranks/quester.png","raider":"images/ranks/raider.png","explorer":"images/ranks/explorer.png","completionist":"images/ranks/completionist.png","adventurer":"images/ranks/adventurer.png","elite":"images/ranks/elite.png","kandarin":"images/ranks/kandarin.png","misthalinian":"images/ranks/misthalinian.png","lieutenant":"images/ranks/lieutenant.png","achiever":"images/ranks/achiever.png","beast":"images/ranks/beast.png","major":"images/ranks/major.png","captain":"images/ranks/captain.png","wrath":"images/ranks/wrath.png","soul":"images/ranks/soul.png"};
-const lab=r=>({soul:"Moderator",captain:"4.5k EHP/EHB",major:"5k EHP/EHB",beast:"Masters",wrath:"Grandmaster",achiever:"2100 Total+",gamer:"2300 Total+",lieutenant:"3k EHP/EHB",quester:"2200 Total+",raider:"2000 Total+",explorer:"1900 Total+",completionist:"1800 Total+",adventurer:"1700 Total+",elite:"1500 Total+",misthalinian:"1000 Collection Logs",kandarin:"1200 Collection Logs"})[r]||r;
+const lab=r=>({owner:"Admin","deputy owner":"Admin",soul:"Moderator",captain:"4.5k EHP/EHB",major:"5k EHP/EHB",beast:"Masters",wrath:"Grandmaster",achiever:"2100 Total+",gamer:"2300 Total+",lieutenant:"3k EHP/EHB",quester:"2200 Total+",raider:"2000 Total+",explorer:"1900 Total+",completionist:"1800 Total+",adventurer:"1700 Total+",elite:"1500 Total+",misthalinian:"1000 Collection Logs",kandarin:"1200 Collection Logs"})[r]||r;
+/* admins get a gold label */
+const adm=r=>r==="owner"||r==="deputy owner"?" adm":"";
 const ico=r=>ICONS[r]?`<img class="ic" src="${ICONS[r]}" alt="">`:"";
 const TICONS={"hardcore":"images/account-types/hardcore.png","ultimate":"images/account-types/ultimate.png","regular":"images/account-types/regular.png","ironman":"images/account-types/ironman.png"};
 const tico=t=>TICONS[t]?`<img class="ic" src="${TICONS[t]}" alt="">`:"";
@@ -38,7 +40,7 @@ function draw(f){
   document.querySelectorAll("#bh .sk").forEach(t=>{const on=+t.dataset.k===sk;t.classList.toggle("on",on);t.classList.toggle("asc",on&&sd===1);t.classList.toggle("desc",on&&sd===-1)});
   $("more").style.display=f?"none":"";
   $("more").textContent=shown<50?"Show more (top 50)":"Show less (top 15)";
-  $("board").innerHTML=rows.length?rows.map(({p,pos})=>`<tr><td class="n">${pos}</td><td><span class="tyi" title="${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}">${tico(p[2])}</span><a ${plink(p[0])}>${esc(p[0])}</a></td><td><span class="badge">${ico(p[1])}${esc(lab(p[1]))}</span></td><td class="r">${f0(p[3])}</td><td class="r">${f0(p[4])}</td><td class="r">${f0(p[5])}</td><td class="r">${f0(p[4]+p[5])}</td><td class="ach-c"><span class="achw">${achHTML(p[0])}</span></td></tr>`).join(""):`<tr><td colspan="8">No member by that name. Press Enter to look them up on Wise Old Man.</td></tr>`;
+  $("board").innerHTML=rows.length?rows.map(({p,pos})=>`<tr><td class="n">${pos}</td><td><span class="tyi" title="${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}">${tico(p[2])}</span><a ${plink(p[0])}>${esc(p[0])}</a></td><td><span class="badge${adm(p[1])}">${ico(p[1])}${esc(lab(p[1]))}</span></td><td class="r">${f0(p[3])}</td><td class="r">${f0(p[4])}</td><td class="r">${f0(p[5])}</td><td class="r">${f0(p[4]+p[5])}</td><td class="ach-c"><span class="achw">${achHTML(p[0])}</span></td></tr>`).join(""):`<tr><td colspan="8">No member by that name. Press Enter to look them up on Wise Old Man.</td></tr>`;
 }
 function sortBy(t){const k=+t.dataset.k;if(sk===k)sd=-sd;else{sk=k;sd=(k>=3)?-1:1}shown=20;draw($("q").value)}
 $("bh").addEventListener("click",e=>{const t=e.target.closest(".sk");if(t)sortBy(t)});
@@ -61,7 +63,7 @@ function suggest(input){
     const f=input.value.trim().toLowerCase(),place=n=>{const i=n.toLowerCase().indexOf(f);return i<0?9:i===0?0:/[^a-z0-9]/i.test(n[i-1])?1:2};
     names=f?JOIN.map(m=>m[0]).filter(n=>place(n)<9).sort((a,b)=>place(a)-place(b)||a.localeCompare(b)).slice(0,8):[];
     list.innerHTML=names.map((n,i)=>{const k=n.toLowerCase().indexOf(f),r=MEMBER[n.toLowerCase()][1];
-      return `<li role="option" id="${list.id+i}"><span>${ico(r)}</span><b>${esc(n.slice(0,k))}<mark>${esc(n.slice(k,k+f.length))}</mark>${esc(n.slice(k+f.length))}</b><small>${esc(lab(r))}</small></li>`}).join("");
+      return `<li role="option" id="${list.id+i}"><span>${ico(r)}</span><b>${esc(n.slice(0,k))}<mark>${esc(n.slice(k,k+f.length))}</mark>${esc(n.slice(k+f.length))}</b><small class="${adm(r)}">${esc(lab(r))}</small></li>`}).join("");
     const opening=list.hidden&&names.length;
     pick(-1);list.hidden=!names.length;input.setAttribute("aria-expanded",!!names.length);
     /* bring the box up if the list would open below the screen (or behind a phone keyboard) */
@@ -240,7 +242,7 @@ function drawTic(){
   const f=$("mq").value.trim().toLowerCase();
   arr.forEach((x,i)=>x.pos=i+1);
   const rows=f?arr.filter(x=>x.r[0].toLowerCase().includes(f)):arr.slice(0,ticShown);
-  $("tic").innerHTML=`<div class="trow thd" id="th"><span class="n"></span><span class="who">${head("m","","Member")}${head("r","","Rank")}</span>${head("a","tach","Achievements")}${head("h","d thr","EHP+EHB")}${head("j","d tjo","Joined")}${head("t","d tti","Time in clan")}</div>`+(rows.map(({r,pos})=>`<div class="trow"><span class="n">${pos}</span><span class="who">${ico(r[1])}<a ${plink(r[0])}>${esc(r[0])}</a><span class="rk">${esc(lab(r[1]))}</span></span><span class="tach">${achHTML(r[0])}</span><span class="d thr">${r[3]==null?"\u2013":f0(r[3])}</span><span class="d tjo">${date(r[2])}</span><span class="d tti">${span(r[2])}</span></div>`).join("")||`<p class="sub tnone">No member by that name. Press Enter to look them up on Wise Old Man.</p>`);
+  $("tic").innerHTML=`<div class="trow thd" id="th"><span class="n"></span><span class="who">${head("m","","Member")}${head("r","","Rank")}</span>${head("a","tach","Achievements")}${head("h","d thr","EHP+EHB")}${head("j","d tjo","Joined")}${head("t","d tti","Time in clan")}</div>`+(rows.map(({r,pos})=>`<div class="trow${adm(r[1])&&" admrow"}"><span class="n">${pos}</span><span class="who">${ico(r[1])}<a ${plink(r[0])}>${esc(r[0])}</a><span class="rk${adm(r[1])}">${esc(lab(r[1]))}</span></span><span class="tach">${achHTML(r[0])}</span><span class="d thr">${r[3]==null?"\u2013":f0(r[3])}</span><span class="d tjo">${date(r[2])}</span><span class="d tti">${span(r[2])}</span></div>`).join("")||`<p class="sub tnone">No member by that name. Press Enter to look them up on Wise Old Man.</p>`);
   $("ticmore").hidden=!!f||ticShown>=JOINS.length;$("ticless").hidden=!!f||ticShown<=15;
 }
 drawTic();
@@ -254,7 +256,7 @@ $("lead").addEventListener("click",e=>{
   const failed=()=>{getSelection().selectAllChildren(b.querySelector("span"));say("Couldn't copy",false)};
   if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.copy).then(()=>say("Copied!",true),failed);else failed();
 });
-$("lead").innerHTML=LEAD.map(p=>`<div class="card lead"><h3>${ico(p[1])}<a ${plink(p[0])}>${esc(p[0])}</a><span class="lac">${achHTML(p[0])}</span></h3><p>${esc(lab(p[1]))} · ${tico(p[2])}${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}</p><dl><div>XP<dd>${f0(p[3])}</dd></div><div>EHP<dd>${f0(p[4])}</dd></div><div>EHB<dd>${f0(p[5])}</dd></div></dl>${discordHTML(p[0])}</div>`).join("");
+$("lead").innerHTML=LEAD.map(p=>`<div class="card lead${adm(p[1])&&" admcard"}"><h3>${ico(p[1])}<a ${plink(p[0])}>${esc(p[0])}</a><span class="lac">${achHTML(p[0])}</span></h3><p><span class="${adm(p[1])}">${esc(lab(p[1]))}</span> · ${tico(p[2])}${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}</p><dl><div>XP<dd>${f0(p[3])}</dd></div><div>EHP<dd>${f0(p[4])}</dd></div><div>EHB<dd>${f0(p[5])}</dd></div></dl>${discordHTML(p[0])}</div>`).join("");
 (function(){const names=new Set(JOINS.map(r=>r[0].toLowerCase()));const t=JOINS.length;
 const cnt=s=>{let c=0;s.forEach(k=>{if(names.has(k))c++});return c};
 const mx=cnt(MAXED);
