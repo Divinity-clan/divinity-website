@@ -10,13 +10,15 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const f0=n=>Math.round(n).toLocaleString("en-US");
 const prof=n=>"https://wiseoldman.net/players/"+encodeURIComponent(n);
 /* members without a clan rank on Wise Old Man show the highest one they qualify for, until they are given one */
+/* ranks staff confirmed that Wise Old Man doesn't have yet; a rank set there wins */
+const STAFF_CONFIRMED={"orci":"wrath"};
 const ACH_RANKS=["major","captain","lieutenant","kandarin","misthalinian"];
 JOIN.concat(P).forEach(m=>{
   if(RANKS.includes(m[1]))return;
   const k=m[0].toLowerCase(),logs=CLGS[k]||0,got=[...(RANKX[k]||[])];
   if(logs>=1200)got.push("kandarin");else if(logs>=1000)got.push("misthalinian");
   if(DATA.MAXED.includes(k))got.push("maxed");
-  m[1]=ACH_RANKS.find(r=>got.includes(r))||got[0]||m[1];
+  m[1]=STAFF_CONFIRMED[k]||ACH_RANKS.find(r=>got.includes(r))||got[0]||m[1];
 });
 /* members open their page on this site; anyone else opens on Wise Old Man */
 const MEMBER={};JOIN.forEach(m=>MEMBER[m[0].toLowerCase()]=m);
@@ -98,6 +100,7 @@ const clTier=k=>{const c=CLGS[k]||0;return c>=1200?"kandarin":c>=1000?"misthalin
 const clCount=r=>Object.keys(CLGS).filter(k=>clTier(k)===r).length;
 const COUNTS={...DATA.COUNTS,maxed:MAXED.size,kandarin:clCount("kandarin"),misthalinian:clCount("misthalinian")};
 const RXR=["gamer","quester","achiever","raider","explorer","completionist","adventurer","elite","major","captain","lieutenant"];
+["wrath","beast"].forEach(r=>{COUNTS[r]=JOIN.filter(m=>m[1]===r).length});
 RXR.forEach(r=>{COUNTS[r]=0});
 Object.values(RANKX).forEach(a=>a.forEach(r=>{COUNTS[r]=(COUNTS[r]||0)+1}));
 const MAXC=Math.max(...Object.values(COUNTS));
