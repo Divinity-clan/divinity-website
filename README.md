@@ -20,6 +20,7 @@ To refresh right away, open **Actions**, then **Update stats and publish site**,
 | Upcoming event times | the end of `events/events.js` |
 | Upcoming event title, dates and picture | `index.html`, search for `upev` |
 | Staff members | the `LEAD` line in `data/stats.js` (their stats then update by themselves) |
+| Staff Discord usernames | `STAFF_DISCORD` in `js/app.js` |
 | Page text | `index.html` |
 
 Everything in this repository is public. Never add passwords or the Wise Old Man or TempleOSRS group keys.
