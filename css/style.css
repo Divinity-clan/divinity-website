@@ -90,7 +90,9 @@ td a:hover{color:var(--ac2);text-decoration:underline}
 .lead p{margin:2px 0 10px;color:var(--ac);font-size:14px;text-transform:capitalize}
 .lead dl{margin:0 0 12px;display:flex;gap:18px;color:var(--mut);font-size:14px}
 .lead{display:flex;flex-direction:column}
-.sdisc{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:11px;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.sdisc{display:flex;align-items:center;gap:8px;width:calc(100% + 16px);margin:auto -8px -8px;padding:10px 8px;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.sdisc:hover{background:rgba(139,92,246,.12)}
+.sdisc span{flex:1;min-width:0;overflow-wrap:anywhere;user-select:text}.sdisc small{color:var(--mut);font-size:12px;white-space:nowrap}.sdisc:hover small{color:var(--ac2)}.sdisc.ok small{color:#7ee2a8;font-weight:600}
 .sdisc img{width:18px;height:18px;object-fit:contain;flex:none}
 .lead dd{margin:0;color:var(--tx);font-weight:600}
 .ranks{display:flex;flex-wrap:wrap;gap:8px}

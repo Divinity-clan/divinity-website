@@ -232,7 +232,13 @@ drawTic();
 draw("");
 /* Discord usernames on the staff cards */
 const STAFF_DISCORD={"iRomanz":"2roman","Pripyat":"larken","Juun Solo":"imal0ne","Brazeheart":"novafallen","Bringvasline":"bringvasoline","Borrenz":"sodi_1","Teamkill":"akc404","nallez":"nallez"};
-const discordHTML=n=>STAFF_DISCORD[n]?`<div class="sdisc"><img src="images/ui/discord.png" alt="Discord" title="Discord">@${esc(STAFF_DISCORD[n])}</div>`:"";
+const discordHTML=n=>STAFF_DISCORD[n]?`<button type="button" class="sdisc" data-copy="${esc(STAFF_DISCORD[n])}" title="Copy Discord username"><img src="images/ui/discord.png" alt="Discord"><span>@${esc(STAFF_DISCORD[n])}</span><small aria-live="polite">Copy</small></button>`:"";
+$("lead").addEventListener("click",e=>{
+  const b=e.target.closest(".sdisc");if(!b)return;
+  const note=b.querySelector("small"),say=(t,ok)=>{note.textContent=t;b.classList.toggle("ok",ok);clearTimeout(b.timer);b.timer=setTimeout(()=>{note.textContent="Copy";b.classList.remove("ok")},1800)};
+  const failed=()=>{getSelection().selectAllChildren(b.querySelector("span"));say("Couldn't copy",false)};
+  if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.copy).then(()=>say("Copied!",true),failed);else failed();
+});
 $("lead").innerHTML=LEAD.map(p=>`<div class="card lead"><h3>${ico(p[1])}<a ${plink(p[0])}>${esc(p[0])}</a><span class="lac">${achHTML(p[0])}</span></h3><p>${esc(lab(p[1]))} · ${tico(p[2])}${esc(({regular:"Group",ironman:"Ironman",ultimate:"Ultimate Ironman",hardcore:"Hardcore Ironman"})[p[2]]||p[2])}</p><dl><div>XP<dd>${f0(p[3])}</dd></div><div>EHP<dd>${f0(p[4])}</dd></div><div>EHB<dd>${f0(p[5])}</dd></div></dl>${discordHTML(p[0])}</div>`).join("");
 (function(){const names=new Set(JOINS.map(r=>r[0].toLowerCase()));const t=JOINS.length;
 const cnt=s=>{let c=0;s.forEach(k=>{if(names.has(k))c++});return c};
