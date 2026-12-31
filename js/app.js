@@ -32,7 +32,11 @@ $("bh").addEventListener("keydown",e=>{const t=e.target.closest(".sk");if(t&&(e.
 $("more").addEventListener("click",()=>{shown=shown<50?50:15;draw("")});
 $("q").addEventListener("input",e=>draw(e.target.value));
 $("q").addEventListener("keydown",e=>{const n=e.target.value.trim();if(e.key!=="Enter"||!n)return;if(hasPage(n))location.hash="player/"+encodeURIComponent(n);else window.open(prof(n),"_blank","noopener")});
-document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==$("q")){e.preventDefault();$("q").focus()}});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="/"||e.target.closest("input"))return;
+  const box=[$("q"),$("mq")].find(x=>x.offsetParent);
+  if(box){e.preventDefault();box.focus()}
+});
 const MAXED=new Set(DATA.MAXED),INFERNAL=new Set(DATA.INFERNAL),SOLSET=new Set(DATA.SOLSET);
 const MAXIMG="images/achievements/maxed.png";
 const clTier=k=>{const c=CLGS[k]||0;return c>=1200?"kandarin":c>=1000?"misthalinian":""};
@@ -172,8 +176,11 @@ function drawTic(){
   arr.sort((a,b)=>(tk==="m"?a.v.localeCompare(b.v):a.v<b.v?-1:a.v>b.v?1:0)*dir||(tk==="a"?(b.r[3]||0)-(a.r[3]||0):0)||a.i-b.i);
   const head=(k,c,t)=>`<span class="${c} sk${tk===k?" on "+(td===1?"asc":"desc"):""}" data-k="${k}" tabindex="0">${t}</span>`;
   const date=d=>new Date(d+"T00:00:00Z").toLocaleDateString([],{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"});
-  $("tic").innerHTML=`<div class="trow thd" id="th"><span class="n"></span>${head("m","who","Member")}${head("a","tach","Achievements")}${head("h","d thr","EHP+EHB")}${head("j","d tjo","Joined")}${head("t","d tti","Time in clan")}</div>`+arr.slice(0,ticShown).map(({r},i)=>`<div class="trow"><span class="n">${i+1}</span><span class="who">${ico(r[1])}<a ${plink(r[0])}>${esc(r[0])}</a><span class="rk">${esc(lab(r[1]))}</span></span><span class="tach">${achHTML(r[0])}</span><span class="d thr">${r[3]==null?"\u2013":f0(r[3])}</span><span class="d tjo">${date(r[2])}</span><span class="d tti">${span(r[2])}</span></div>`).join("");
-  $("ticmore").hidden=ticShown>=JOINS.length;$("ticless").hidden=ticShown<=15;
+  const f=$("mq").value.trim().toLowerCase();
+  arr.forEach((x,i)=>x.pos=i+1);
+  const rows=f?arr.filter(x=>x.r[0].toLowerCase().includes(f)):arr.slice(0,ticShown);
+  $("tic").innerHTML=`<div class="trow thd" id="th"><span class="n"></span>${head("m","who","Member")}${head("a","tach","Achievements")}${head("h","d thr","EHP+EHB")}${head("j","d tjo","Joined")}${head("t","d tti","Time in clan")}</div>`+(rows.map(({r,pos})=>`<div class="trow"><span class="n">${pos}</span><span class="who">${ico(r[1])}<a ${plink(r[0])}>${esc(r[0])}</a><span class="rk">${esc(lab(r[1]))}</span></span><span class="tach">${achHTML(r[0])}</span><span class="d thr">${r[3]==null?"\u2013":f0(r[3])}</span><span class="d tjo">${date(r[2])}</span><span class="d tti">${span(r[2])}</span></div>`).join("")||`<p class="sub tnone">No member by that name. Press Enter to look them up on Wise Old Man.</p>`);
+  $("ticmore").hidden=!!f||ticShown>=JOINS.length;$("ticless").hidden=!!f||ticShown<=15;
 }
 drawTic();
 draw("");
@@ -186,6 +193,15 @@ $("inft").innerHTML=card(INFIMG,"Infernal cape",cnt(INFERNAL),"of members with I
 function tsort(t){const k=t.dataset.k;if(tk===k)td=-td;else{tk=k;td=k==="a"||k==="h"?-1:1}drawTic()}
 $("tic").addEventListener("click",e=>{const t=e.target.closest("#th .sk");if(t)tsort(t)});
 $("tic").addEventListener("keydown",e=>{const t=e.target.closest("#th .sk");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tsort(t)}});
+$("mq").addEventListener("input",drawTic);
+/* Enter opens the exact name, or else the first member in the list */
+$("mq").addEventListener("keydown",e=>{
+  const n=e.target.value.trim();if(e.key!=="Enter"||!n)return;
+  const first=$("tic").querySelector(".who a");
+  if(hasPage(n))location.hash="player/"+encodeURIComponent(n);
+  else if(first)first.click();
+  else window.open(prof(n),"_blank","noopener");
+});
 $("ticmore").addEventListener("click",()=>{ticShown=Math.min(JOINS.length,ticShown+25);drawTic()});
 $("ticless").addEventListener("click",()=>{ticShown=15;drawTic();window.scrollTo(0,0)});
 (function(){const n=v=>Math.round(v).toLocaleString("en-US");

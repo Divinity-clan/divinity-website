@@ -179,6 +179,8 @@ h1.pt{font-size:clamp(34px,6vw,56px);letter-spacing:-1px;margin:0 0 4px;line-hei
 .trow.thd .sk.on.asc::after{content:" \25B2";font-size:9px}
 .trow.thd .sk.on.desc::after{content:" \25BC";font-size:9px}
 .trow .d small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.msearch{margin:0 0 14px;max-width:340px;padding:0 10px}.msearch input{padding:9px 0;font-size:14px}
+.tnone{margin:0;padding:16px 0 6px}#memberlist .tnone{font-size:15px;margin:0}
 .tbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .tbtns button.pill{margin:0}
 .sico{height:30px;width:auto;vertical-align:-5px;margin-right:8px}
@@ -410,6 +412,7 @@ nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 @media (max-width:350px){.aic+.aic{margin-left:-2px}nav .navlinks a{font-size:13px}nav .navlinks a.joinbtn{padding-inline:10px}}
 @media (max-width:620px){
 .search kbd{display:none}
+.msearch{max-width:none}.msearch input{font-size:16px}
 .wrap{padding:0 14px}
 #homeview>section:first-child>.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #homeview>section:first-child .stat{padding:14px 8px}
