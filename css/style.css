@@ -187,6 +187,7 @@ h1.pt{font-size:clamp(34px,6vw,56px);letter-spacing:-1px;margin:0 0 4px;line-hei
 @media (min-width:621px) and (max-width:999px){.trow{grid-template-columns:30px minmax(0,1fr) 150px 74px 96px 96px}.trow .who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px}.trow .who .rk{grid-column:2;margin:0}.trow .d{font-size:14px}.trow.thd .d{font-size:11px}.trow .tti{white-space:normal}.trow.thd .tach{font-size:11px}}
 .trow.thd{padding:4px 0 9px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 .trow.thd .d{font-weight:500}
+.trow.thd .who{gap:14px}
 .trow.thd .sk.on{color:var(--ac2)}
 .trow.thd .sk.on.asc::after{content:" \25B2";font-size:9px}
 .trow.thd .sk.on.desc::after{content:" \25BC";font-size:9px}

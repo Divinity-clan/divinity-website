@@ -198,7 +198,7 @@ function span(iso){
 const PRI={"owner":0,"deputy owner":1};
 const JOIN_FIX={"Bringvasline":"2023-05-20"};
 const JOINS=JOIN.map(r=>JOIN_FIX[r[0]]?[r[0],r[1],JOIN_FIX[r[0]],...r.slice(3)]:r).sort((x,y)=>x[2]<y[2]?-1:x[2]>y[2]?1:((PRI[x[1]]??2)-(PRI[y[1]]??2))||x[0].localeCompare(y[0]));
-let ticShown=15,tk="a",td=-1;
+let ticShown=15,tk="r",td=-1;
 const INFIMG="images/achievements/infernal-cape.png";
 const COXIMG={"guard":"images/achievements/cox-guard.png","warrior":"images/achievements/cox-warrior.png","sentinel":"images/achievements/cox-sentinel.png","general":"images/achievements/cox-general.png","champion":"images/achievements/cox-champion.png"};
 const TOAIMG={"1":"images/achievements/toa-1.png","2":"images/achievements/toa-2.png","3":"images/achievements/toa-3.png","4":"images/achievements/toa-4.png","5":"images/achievements/toa-5.png"};
@@ -215,17 +215,20 @@ function achList(n){const k=n.toLowerCase(),a=[];
   return a}
 const achHTML=n=>achList(n).join("");
 const achN=n=>achList(n).length;
-/* members: most achievements first, ties broken by EHP+EHB; every column can be clicked to sort */
+/* members: by rank (admins, moderators, achievement ranks, then total level), then achievements, then EHP+EHB;
+   every heading can be clicked to sort */
+const RANK_ORDER=["owner","deputy owner","soul",...CLR,"maxed",...TOT];
+const rankPlace=r=>{const i=RANK_ORDER.indexOf(r);return i<0?RANK_ORDER.length:i};
 function drawTic(){
-  const val={m:r=>r[0].toLowerCase(),a:r=>achN(r[0]),h:r=>r[3]||0,j:r=>r[2],t:r=>r[2]}[tk],dir=tk==="t"?-td:td;
+  const val={r:r=>-rankPlace(r[1]),m:r=>r[0].toLowerCase(),a:r=>achN(r[0]),h:r=>r[3]||0,j:r=>r[2],t:r=>r[2]}[tk],dir=tk==="t"?-td:td;
   const arr=JOINS.map((r,i)=>({r,i,v:val(r)}));
-  arr.sort((a,b)=>(tk==="m"?a.v.localeCompare(b.v):a.v<b.v?-1:a.v>b.v?1:0)*dir||(tk==="a"?(b.r[3]||0)-(a.r[3]||0):0)||a.i-b.i);
+  arr.sort((a,b)=>(tk==="m"?a.v.localeCompare(b.v):a.v<b.v?-1:a.v>b.v?1:0)*dir||(tk==="r"?achN(b.r[0])-achN(a.r[0]):0)||(tk==="a"||tk==="r"?(b.r[3]||0)-(a.r[3]||0):0)||a.i-b.i);
   const head=(k,c,t)=>`<span class="${c} sk${tk===k?" on "+(td===1?"asc":"desc"):""}" data-k="${k}" tabindex="0">${t}</span>`;
   const date=d=>new Date(d+"T00:00:00Z").toLocaleDateString([],{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"});
   const f=$("mq").value.trim().toLowerCase();
   arr.forEach((x,i)=>x.pos=i+1);
   const rows=f?arr.filter(x=>x.r[0].toLowerCase().includes(f)):arr.slice(0,ticShown);
-  $("tic").innerHTML=`<div class="trow thd" id="th"><span class="n"></span>${head("m","who","Member")}${head("a","tach","Achievements")}${head("h","d thr","EHP+EHB")}${head("j","d tjo","Joined")}${head("t","d tti","Time in clan")}</div>`+(rows.map(({r,pos})=>`<div class="trow"><span class="n">${pos}</span><span class="who">${ico(r[1])}<a ${plink(r[0])}>${esc(r[0])}</a><span class="rk">${esc(lab(r[1]))}</span></span><span class="tach">${achHTML(r[0])}</span><span class="d thr">${r[3]==null?"\u2013":f0(r[3])}</span><span class="d tjo">${date(r[2])}</span><span class="d tti">${span(r[2])}</span></div>`).join("")||`<p class="sub tnone">No member by that name. Press Enter to look them up on Wise Old Man.</p>`);
+  $("tic").innerHTML=`<div class="trow thd" id="th"><span class="n"></span><span class="who">${head("m","","Member")}${head("r","","Rank")}</span>${head("a","tach","Achievements")}${head("h","d thr","EHP+EHB")}${head("j","d tjo","Joined")}${head("t","d tti","Time in clan")}</div>`+(rows.map(({r,pos})=>`<div class="trow"><span class="n">${pos}</span><span class="who">${ico(r[1])}<a ${plink(r[0])}>${esc(r[0])}</a><span class="rk">${esc(lab(r[1]))}</span></span><span class="tach">${achHTML(r[0])}</span><span class="d thr">${r[3]==null?"\u2013":f0(r[3])}</span><span class="d tjo">${date(r[2])}</span><span class="d tti">${span(r[2])}</span></div>`).join("")||`<p class="sub tnone">No member by that name. Press Enter to look them up on Wise Old Man.</p>`);
   $("ticmore").hidden=!!f||ticShown>=JOINS.length;$("ticless").hidden=!!f||ticShown<=15;
 }
 drawTic();
@@ -245,7 +248,7 @@ const cnt=s=>{let c=0;s.forEach(k=>{if(names.has(k))c++});return c};
 const mx=cnt(MAXED);
 const card=(img,alt,c,label)=>{const p=t?c/t*100:0;return `<div class="card inft"><img src="${img}" alt="${alt}"><div class="ib"><b>${p.toFixed(1)}%</b> <span style="display:inline">${label}</span><span>${c} of ${t} members</span><div class="bar"><i style="width:${p.toFixed(1)}%"></i></div></div></div>`};
 $("inft").innerHTML=card(INFIMG,"Infernal cape",cnt(INFERNAL),"of members with Infernal")+card(QUIVIMG,"Sol Heredit quiver",cnt(SOLSET),"of members with Quiver")+card(MAXIMG,"Maxed",mx,"of members hold the Maxed rank")})();
-function tsort(t){const k=t.dataset.k;if(tk===k)td=-td;else{tk=k;td=k==="a"||k==="h"?-1:1}drawTic()}
+function tsort(t){const k=t.dataset.k;if(tk===k)td=-td;else{tk=k;td="rah".includes(k)?-1:1}drawTic()}
 $("tic").addEventListener("click",e=>{const t=e.target.closest("#th .sk");if(t)tsort(t)});
 $("tic").addEventListener("keydown",e=>{const t=e.target.closest("#th .sk");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tsort(t)}});
 $("mq").addEventListener("input",drawTic);
