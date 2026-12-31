@@ -33,8 +33,7 @@ const BOARD=JOIN.map(m=>PEXACT[m[0]]||[m[0],m[1],m[4],m[5],m[6],m[7]]).sort((a,b
 let shown=15,sk=7,sd=-1;
 function draw(f){
   f=(f||"").toLowerCase();
-  const ORD=["owner","deputy owner","soul","maxed","wrath","major","captain","lieutenant","beast","kandarin","misthalinian","gamer","quester","achiever","raider","explorer","completionist","adventurer","elite"];
-  const val=r=>sk===1?r.p[0].toLowerCase():sk===2?(ORD.indexOf(r.p[1])<0?99:ORD.indexOf(r.p[1])):sk===0?r.i:sk===6?achN(r.p[0]):sk===7?r.p[4]+r.p[5]:r.p[sk];
+  const val=r=>sk===1?r.p[0].toLowerCase():sk===2?rankPlace(r.p[1]):sk===0?r.i:sk===6?achN(r.p[0]):sk===7?r.p[4]+r.p[5]:r.p[sk];
   let rows=BOARD.map((p,i)=>({p,i:i+1})).sort((a,b)=>{const x=val(a),y=val(b);return (x<y?-1:x>y?1:a.i-b.i)*sd});
   rows.forEach((r,n)=>r.pos=sk>=3?n+1:r.i);
   rows=rows.filter((r,n)=>f?r.p[0].toLowerCase().includes(f):n<shown);
@@ -109,7 +108,7 @@ Object.values(RANKX).forEach(a=>a.forEach(r=>{COUNTS[r]=(COUNTS[r]||0)+1}));
 const MAXC=Math.max(...Object.values(COUNTS));
 const TOT=["gamer","quester","achiever","raider","explorer","completionist","adventurer","elite"];
 const rkRow=r=>`<div class="rw" data-r="${esc(r)}"><div class="crow" role="button" tabindex="0" aria-expanded="false" title="${esc(lab(r))}: ${COUNTS[r]}. Click to see members"><span class="l">${ico(r)}${esc(lab(r))}</span><div class="t"><div class="b" style="width:0" data-w="${COUNTS[r]/MAXC*100}"></div></div><span class="v">${COUNTS[r]}</span></div><div class="mem" hidden></div></div>`;
-const CLR=["wrath","beast","major","captain","lieutenant","kandarin","misthalinian"];
+const CLR=["wrath","major","captain","lieutenant","beast","kandarin","misthalinian"];
 $("chartbox").innerHTML='<h3 class="rkh">Ranks</h3>'+["maxed",...TOT].map(rkRow).join("");
 $("chartbox2").innerHTML='<h3 class="rkh">Achievement Ranks</h3>'+CLR.map(rkRow).join("");
 function toggleRank(row){
