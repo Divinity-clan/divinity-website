@@ -9,6 +9,15 @@ const tico=t=>TICONS[t]?`<img class="ic" src="${TICONS[t]}" alt="">`:"";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const f0=n=>Math.round(n).toLocaleString("en-US");
 const prof=n=>"https://wiseoldman.net/players/"+encodeURIComponent(n);
+/* members without a clan rank on Wise Old Man show the highest one they qualify for, until they are given one */
+const ACH_RANKS=["major","captain","lieutenant","kandarin","misthalinian"];
+JOIN.concat(P).forEach(m=>{
+  if(RANKS.includes(m[1]))return;
+  const k=m[0].toLowerCase(),logs=CLGS[k]||0,got=[...(RANKX[k]||[])];
+  if(logs>=1200)got.push("kandarin");else if(logs>=1000)got.push("misthalinian");
+  if(DATA.MAXED.includes(k))got.push("maxed");
+  m[1]=ACH_RANKS.find(r=>got.includes(r))||got[0]||m[1];
+});
 /* members open their page on this site; anyone else opens on Wise Old Man */
 const MEMBER={};JOIN.forEach(m=>MEMBER[m[0].toLowerCase()]=m);
 const hasPage=n=>!!MEMBER[n.toLowerCase()];
