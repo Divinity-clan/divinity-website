@@ -9,6 +9,7 @@
 If a source can't be read, its part of the page keeps the last good data.
 Usage: python tools/refresh.py [--hiscores]
 """
+import html
 import json
 import pathlib
 import re
@@ -271,6 +272,19 @@ def wiki_image(name):
     return "https://oldschool.runescape.wiki/images/" + urllib.parse.quote(name) + ".png"
 
 
+def wiki_page_images(name):
+    """Inventory pictures on an item's wiki page, for items whose picture isn't simply named after them.
+    Example: Alchemist labcoat only has "Alchemist labcoat (apron off).png" and "(apron on).png"."""
+    page = fetch("https://oldschool.runescape.wiki/w/" + urllib.parse.quote(name.replace(" ", "_")))
+    if not page:
+        return []
+    files = re.findall(r'src="/images/([^"/?]+\.png)', html.unescape(page.decode("utf-8", "replace")))
+    files = [f for f in dict.fromkeys(urllib.parse.unquote(f) for f in files)
+             if re.sub(r"[ _]", " ", f).lower().startswith(name.lower())
+             and not re.search(r"detail|equipped|chathead", f)]
+    return ["https://oldschool.runescape.wiki/images/" + urllib.parse.quote(f) for f in files[:3]]
+
+
 def refresh_icons(data):
     wanted = [("CICON", "items", item, [wiki_image(item), wiki_image(re.sub(r" \([^)]*\)$", "", item))])
               for item in dict.fromkeys(row[2] for row in data["CLOG"])]
@@ -282,6 +296,8 @@ def refresh_icons(data):
             continue
         try:
             path = save_icon(urls, folder, name)
+            if not path and folder == "items":
+                path = save_icon(wiki_page_images(re.sub(r" \([^)]*\)$", "", name)), folder, name)
         except (Blocked, OSError) as error:
             path = None
             print(f"  {name}: {error}")
