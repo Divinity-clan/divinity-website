@@ -512,6 +512,7 @@ nav .navlinks a.joinbtn{justify-self:center;margin:0;padding:7px 14px}
 .plist li:last-child{border:0}
 .plist img,.plist i{width:28px;height:28px;object-fit:contain;flex:none}
 .plist span{flex:1;min-width:0}.plist em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}
+.plist a{color:var(--ac2)}.plist a:hover{text-decoration:underline}
 .pnone{margin:0;font-size:14px}#player .pnone{font-size:14px;margin:0}
 @media (max-width:900px){.pcols{grid-template-columns:minmax(0,1fr)}.ptiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:620px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ptiles .pstat:first-child{grid-column:1/-1}.pkcs,.prew{grid-template-columns:minmax(0,1fr)}.psk{grid-template-columns:22px 1fr;gap:5px;padding:7px}.psk img{width:20px;height:20px}.psk small{display:none}}

@@ -176,15 +176,20 @@ function drawAch(){
 }
 drawAch();
 $("achmore").addEventListener("click",()=>{achShown=achShown<ACHV.length?ACHV.length:10;drawAch()});
+/* #event/<name>-<year>-<month> opens that past event */
+const eventLink=e=>"event/"+e.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+e.start.slice(0,7);
+let openEvent=()=>{},closeEvent=()=>{};
 function route(){
-  const h=location.hash.slice(1),VIEWS={events:"eventsview",staff:"staffview",ranksystem:"ranksview",memberlist:"membersview",join:"joinview"},pl=h.startsWith("player/"),v=pl?"playerview":VIEWS[h];
+  closeEvent();
+  const h=location.hash.slice(1),VIEWS={events:"eventsview",staff:"staffview",ranksystem:"ranksview",memberlist:"membersview",join:"joinview"},pl=h.startsWith("player/"),ev=h.startsWith("event/"),v=pl?"playerview":ev?"eventsview":VIEWS[h];
   $("playerview").hidden=!pl;$("staffview").hidden=v!=="staffview";$("eventsview").hidden=v!=="eventsview";$("joinview").hidden=v!=="joinview";$("membersview").hidden=v!=="membersview";$("ranksview").hidden=v!=="ranksview";
   $("homeview").hidden=!!v;$("herosec").hidden=!!v;
   if(pl){showPlayer(decodeURIComponent(h.slice(7)));window.scrollTo(0,0);return}
-  document.title=h==="events"?"Events \u2013 Divinity OSRS":h==="staff"?"Staff Team \u2013 Divinity OSRS":h==="ranksystem"?"Rank System \u2013 Divinity OSRS":h==="join"?"Join Divinity | Divinity OSRS":h==="memberlist"?"Members \u2013 Divinity OSRS":"Divinity OSRS \u2013 Leaderboard, Ranks & Events";
+  document.title=ev||h==="events"?"Events \u2013 Divinity OSRS":h==="staff"?"Staff Team \u2013 Divinity OSRS":h==="ranksystem"?"Rank System \u2013 Divinity OSRS":h==="join"?"Join Divinity | Divinity OSRS":h==="memberlist"?"Members \u2013 Divinity OSRS":"Divinity OSRS \u2013 Leaderboard, Ranks & Events";
   if(v)window.scrollTo(0,0);
   else if(h){const el=document.getElementById(h);if(el)el.scrollIntoView()}
   else window.scrollTo(0,0);
+  if(ev)openEvent(h);
 }
 addEventListener("hashchange",route);
 /* Home links use "#": show the plain address without it */
@@ -348,7 +353,11 @@ $("yr").textContent=new Date().getFullYear();
     const e=PEVENTS[i],d=derive(e);if(!d.players&&!d.solo&&!d.roster)return;
     dlg={e,d,tab:d.mets?d.mets[0]:"ehb",team:"all",all:false};renderDlg();$("pevmodal").hidden=false;document.body.style.overflow="hidden";$("pevmodal").scrollTop=0;$("pevdlg").focus();
   }
-  function closeEv(){$("pevmodal").hidden=true;document.body.style.overflow="";dlg=null}
+  function closeEv(){$("pevmodal").hidden=true;document.body.style.overflow="";dlg=null;
+    if(location.hash.startsWith("#event/")){history.replaceState(null,"","#events");document.title="Events \u2013 Divinity OSRS"}}
+  openEvent=h=>{const i=PEVENTS.findIndex(e=>eventLink(e)===h);if(i>=0){openEv(i);document.title=PEVENTS[i].name+" \u2013 Divinity OSRS"}};
+  /* leaving the page with an event open: close it without touching the address */
+  closeEvent=()=>{if(dlg){$("pevmodal").hidden=true;document.body.style.overflow="";dlg=null}closeBoard()};
   function renderDlg(){
     const{e,d}=dlg,st=status(e),P=d.players;
     const boardBlock=e.board&&/^(data:image|images)\//.test(e.board)?`<div class="pevbd"><span class="pevbl">Board</span><button type="button" class="pevthumb" data-board="${PEVENTS.indexOf(e)}" aria-label="View bingo board"><img src="${esc(e.board)}" alt="Bingo board preview"></button></div>`:"";

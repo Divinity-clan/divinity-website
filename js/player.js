@@ -99,7 +99,7 @@ function showPlayer(asked){
         <div class="card"><h3>Skills</h3><div class="pskills">${skills}</div></div>
         <div class="card"><h3>Clue scrolls and more</h3><div class="pkcs">${clues.map(n => kc(n, n.replace(/^Clue Scrolls \((.*)\)$/, (m,t) => t === "all" ? "All clues" : t[0].toUpperCase() + t.slice(1)))).join("")}${OTHER.filter(has).map(n => kc(n)).join("")}</div></div>
         <div class="card"><h3>Recent activity</h3>${list(recent.slice(0,8), "Nothing in the clan's latest updates.")}</div>
-        <div class="card"><h3>Clan events</h3>${list(evs.map(([e,w]) => `<li><span><b>${esc(e.name)}</b><small>${esc(w)}</small></span><em>${new Date(e.start + "T00:00:00Z").toLocaleDateString([], {year:"numeric",month:"short",timeZone:"UTC"})}</em></li>`), "No recorded events yet.")}</div>
+        <div class="card"><h3>Clan events</h3>${list(evs.map(([e,w]) => `<li><span><b><a href="#${eventLink(e)}">${esc(e.name)}</a></b><small>${esc(w)}</small></span><em>${new Date(e.start + "T00:00:00Z").toLocaleDateString([], {year:"numeric",month:"short",timeZone:"UTC"})}</em></li>`), "No recorded events yet.")}</div>
       </div>
       <div class="pcol">
         <div class="card"><h3>Achievements</h3>${rewards.length ? `<ul class="prew">${rewards.join("")}</ul>` : `<p class="sub pnone">No capes or raid rewards yet.</p>`}</div>
