@@ -348,16 +348,26 @@ $("yr").textContent=new Date().getFullYear();
     const dstats=e.metrics?[["Teams",String(teams.length)],["Players",String(P.length)],[UN[pm]+" gained",cmp(sum(col[pm]),pm)+(pm==="xp"?"":"")],["Top player",cmp(Math.max(...P.map(p=>p[col[pm]])),pm)]]:[["Teams",String(teams.length)],["Players",String(P.length)],["EHB gained",fx(sum(2))],["XP gained",(sum(4)/1e6).toFixed(1)+"m"]];
     return{pod,mets,winners:e.winners&&e.winners.length?e.winners:top,players:P,teams,stats:e.stats||dstats};
   }
-  let dlg=null;
+  let dlg=null,popup=null,closing=false;
   function openEv(i){
     const e=PEVENTS[i],d=derive(e);if(!d.players&&!d.solo&&!d.roster)return;
     dlg={e,d,tab:d.mets?d.mets[0]:"ehb",team:"all",all:false};renderDlg();$("pevmodal").hidden=false;document.body.style.overflow="hidden";$("pevmodal").scrollTop=0;$("pevdlg").focus();
   }
-  function closeEv(){$("pevmodal").hidden=true;document.body.style.overflow="";dlg=null;
+  function closeEv(){
+    if(popup){if(!closing){closing=true;history.back()}return} /* ends in popstate below */
+    $("pevmodal").hidden=true;document.body.style.overflow="";dlg=null;
     if(location.hash.startsWith("#event/")){history.replaceState(null,"","#events");document.title="Events \u2013 Divinity OSRS"}}
   openEvent=h=>{const i=PEVENTS.findIndex(e=>eventLink(e)===h);if(i>=0){openEv(i);document.title=PEVENTS[i].name+" \u2013 Divinity OSRS"}};
+  /* event titles on player pages open over the page. The extra history step lets the back button close the pop-up. */
+  $("player").addEventListener("click",ev=>{
+    const a=ev.target.closest('a[href^="#event/"]');
+    if(!a||ev.button||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+    const i=PEVENTS.findIndex(e=>"#"+eventLink(e)===a.getAttribute("href"));if(i<0)return;
+    ev.preventDefault();history.pushState(null,"",location.href);popup=a;openEv(i);
+  });
+  addEventListener("popstate",()=>{if(popup){const a=popup;closeEvent();a.focus({preventScroll:true})}});
   /* leaving the page with an event open: close it without touching the address */
-  closeEvent=()=>{if(dlg){$("pevmodal").hidden=true;document.body.style.overflow="";dlg=null}closeBoard()};
+  closeEvent=()=>{popup=null;closing=false;if(dlg){$("pevmodal").hidden=true;document.body.style.overflow="";dlg=null}closeBoard()};
   function renderDlg(){
     const{e,d}=dlg,st=status(e),P=d.players;
     const boardBlock=e.board&&/^(data:image|images)\//.test(e.board)?`<div class="pevbd"><span class="pevbl">Board</span><button type="button" class="pevthumb" data-board="${PEVENTS.indexOf(e)}" aria-label="View bingo board"><img src="${esc(e.board)}" alt="Bingo board preview"></button></div>`:"";
