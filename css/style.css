@@ -132,6 +132,7 @@ td a:hover{color:var(--ac2);text-decoration:underline}
 button.pill{font:inherit;font-size:14px;cursor:pointer;display:block;margin:14px auto 0;color:var(--tx)}
 .join p{color:var(--mut);margin:0 auto 18px;max-width:460px}
 footer{margin-top:56px;border-top:1px solid var(--line);padding:22px 0;color:var(--mut);font-size:14px;text-align:center}
+.cfind{display:flex;align-items:center;gap:9px;width:fit-content;margin:12px auto 0;color:var(--ac2);font-weight:500}.cfind:hover{text-decoration:underline}.cfind img{height:36px;width:auto}
 .stat small .ic{width:16px;height:16px;margin-right:4px}
 .lead h3 .ic{width:22px;height:22px}
 .pill.apply{display:inline-flex;align-items:center;gap:8px}
